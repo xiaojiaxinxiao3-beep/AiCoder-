@@ -46,23 +46,39 @@ def everywhere(pairs):
                 open(full, 'w', encoding='utf-8').write(new)
 
 
-if version == '1.21.4':
+if version in ('1.21.4', '1.21.8'):
+    # 1.21.8 sits between the two: it draws its GUI the way 1.21.11 does, and hands screens and the
+    # keyboard hook raw numbers the way 1.21.4 does
+    old = version == '1.21.4'
     A = 'aicoder/assist/'
-    edit(A + 'Agent.java', [('GAME_VERSION = "1.21.11"', 'GAME_VERSION = "1.21.4"'),
+    edit(A + 'Agent.java', [('GAME_VERSION = "1.21.11"', 'GAME_VERSION = "%s"' % version),
                             # keyPress(long window, int key, int scancode, int action, int mods): key is local 3, action local 5
                             ('"KeyboardHandler.keyPress", "key", "I3", "A4"', '"KeyboardHandler.keyPress", "key", "I5", "I3"')])
     edit(A + 'Hooks.java', [('import net.minecraft.client.input.KeyEvent;\n', ''),
                             ('public static void key(int action, Object event)', 'public static void key(int action, int key)'),
                             ('Client.key(((KeyEvent) event).key(), action == 1)', 'Client.key(key, action == 1)')])
-    edit(A + 'Injector.java', [('1.21.11', '1.21.4')])
-    os.remove(os.path.join(out, A, 'gfx', 'Mesh.java'))
+    edit(A + 'Injector.java', [('1.21.11', version)])
+    if old:
+        os.remove(os.path.join(out, A, 'gfx', 'Mesh.java'))
 
     # The window handle, and the selected hotbar slot, are spelled differently
     everywhere([('net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.', 'net.minecraft.world.entity.projectile.windcharge.'),
-                ('net.minecraft.world.entity.projectile.throwableitemprojectile.', 'net.minecraft.world.entity.projectile.'),
-                ('getWindow().handle()', 'getWindow().getWindow()'),
-                ('.getInventory().getSelectedSlot()', '.getInventory().selected')])
-    for root, _, files in os.walk(out):
+                ('net.minecraft.world.entity.projectile.throwableitemprojectile.', 'net.minecraft.world.entity.projectile.')])
+    everywhere([('getWindow().handle()', 'getWindow().getWindow()')])
+    if old:
+        everywhere([('.getInventory().getSelectedSlot()', '.getInventory().selected')])
+    else:
+        # 1.21.8 draws GUI elements at a depth of their own, and filters a texture through the texture itself
+        edit(A + 'gfx/Mesh.java', [('public void buildVertices(VertexConsumer consumer) {', 'public void buildVertices(VertexConsumer consumer, float depth) {'),
+                                   ('consumer.addVertexWith2DPose(pose, xy[i * 2], xy[i * 2 + 1])', 'consumer.addVertexWith2DPose(pose, xy[i * 2], xy[i * 2 + 1], depth)')])
+        edit(A + 'gfx/Backend.java', [
+            ('TextureSetup.singleTexture(((DynamicTexture) texture).getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))',
+             'TextureSetup.singleTexture(((DynamicTexture) texture).getTextureView())'),
+            ('        return new DynamicTexture(() -> "aicoder-assist-" + name, image);',
+             '        DynamicTexture made = new DynamicTexture(() -> "aicoder-assist-" + name, image);\n        made.setFilter(true, false);\n        made.setClamp(true);\n        return made;'),
+            ('import com.mojang.blaze3d.systems.RenderSystem;\nimport com.mojang.blaze3d.textures.FilterMode;\n', ''),
+        ])
+    for root, _, files in os.walk(out if old else os.devnull):
         for name in files:
             full = os.path.join(root, name)
             if not name.endswith('.java'):
@@ -92,8 +108,8 @@ if version == '1.21.4':
         ('return super.keyReleased(event);', 'return super.keyReleased(keyCode, scanCode, modifiers);'),
         ('public boolean mouseReleased(MouseButtonEvent click) {', 'public boolean mouseReleased(double clickX, double clickY, int button) {'),
         ('return super.mouseReleased(click);', 'return super.mouseReleased(clickX, clickY, button);'),
-        # This version does not blur the world behind a screen unless the screen asks for it
-        ('        R.begin(graphics, guiScale);', '        renderBlurredBackground();\n        R.begin(graphics, guiScale);'),
+        # 1.21.4 does not blur the world behind a screen unless the screen asks for it
+        ('        R.begin(graphics, guiScale);', '        renderBlurredBackground();\n        R.begin(graphics, guiScale);' if old else '        R.begin(graphics, guiScale);'),
         ('click.button()', 'button'),
         ('event.key()', 'keyCode'),
     ])

@@ -17,7 +17,7 @@ TARGETS = [
     ('KeyboardHandler', C + 'KeyboardHandler', 'keyPress', ['long', 'int', C + 'input.KeyEvent']),
 ]
 version = sys.argv[3] if len(sys.argv) > 3 else '1.21.11'
-if version == '1.21.4':
+if version in ('1.21.4', '1.21.8'):
     TARGETS[-1] = ('KeyboardHandler', C + 'KeyboardHandler', 'keyPress', ['long', 'int', 'int', 'int', 'int'])
 
 out = {}
@@ -26,7 +26,7 @@ for key, owner, name, args in TARGETS:
     out['%s.%s' % (key, name)], out['%s.%s.desc' % (key, name)] = m.method(owner, name, args)
 
 # Fields read by reflection because the game keeps them private
-if version == '1.21.11':
+if version != '1.21.4':
     out['GuiGraphics'] = m.cls(C + 'gui.GuiGraphics').replace('.', '/')
     out['GuiGraphics.guiRenderState'] = m.field(C + 'gui.GuiGraphics', 'guiRenderState')[0]
 
