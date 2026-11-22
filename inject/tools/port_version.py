@@ -113,12 +113,12 @@ if version in ('1.21.4', '1.21.8'):
         ('click.button()', 'button'),
         ('event.key()', 'keyCode'),
     ])
-elif version == '1.21.10':
-    # One step before 1.21.11: the same code, except that two projectile packages had not been split up
+elif version in ('1.21.10', '1.21.9'):
+    # One step before 1.21.11 (1.21.10 is 1.21.9 with fixes): the same code, except that two projectile packages had not been split up
     # yet and spears did not exist
     A = 'aicoder/assist/'
-    edit(A + 'Agent.java', [('GAME_VERSION = "1.21.11"', 'GAME_VERSION = "1.21.10"')])
-    edit(A + 'Injector.java', [('1.21.11', '1.21.10')])
+    edit(A + 'Agent.java', [('GAME_VERSION = "1.21.11"', 'GAME_VERSION = "%s"' % version)])
+    edit(A + 'Injector.java', [('1.21.11', version)])
     everywhere([('net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.', 'net.minecraft.world.entity.projectile.windcharge.'),
                 ('net.minecraft.world.entity.projectile.throwableitemprojectile.', 'net.minecraft.world.entity.projectile.')])
     os.remove(os.path.join(out, A, 'modules', 'SpearLunge.java'))
