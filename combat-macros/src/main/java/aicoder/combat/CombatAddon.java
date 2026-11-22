@@ -25,6 +25,7 @@ public class CombatAddon extends MeteorAddon {
         modules.add(new RightClicker());
         modules.add(new LeftClicker());
         modules.add(new MaceSwap());
+        modules.add(new AxeSwap());
         modules.add(new SpearLunge());
         modules.add(new WindJump());
         modules.add(new TriggerBot());

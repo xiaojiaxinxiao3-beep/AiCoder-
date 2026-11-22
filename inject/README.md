@@ -201,3 +201,7 @@ FABRIC=1 V=1.21.4 ./test.sh --quickPlaySingleplayer "New World"
 - 做法（MCP 名稱、`compat/` 層、降成 Java 8、三個掛鉤、OptiFine 的類別載入器）與測試範圍寫在根目錄 `CLAUDE.md` 的「注入式客戶端的 1.8.9 版」
 - 測試：`./test-1.8.9.sh`，`OPTIFINE=1 ./test-1.8.9.sh`
 
+## Axe Swap
+- 手上是斧頭時按左鍵打到生物：斧頭那一下照常出去，接著切到第二把武器（重錘、劍或指定欄位）**再按一次攻擊鍵**，共兩下。和 Mace Swap（一下）不同，兩個同時開時斧頭的那一下歸 Axe Swap
+- 斧頭沒被盾擋掉時，第二下落在目標的無敵時間內，只算超過斧頭傷害的部分。實測方式與範圍在根目錄 `CLAUDE.md` 的 `AxeSwap`
+

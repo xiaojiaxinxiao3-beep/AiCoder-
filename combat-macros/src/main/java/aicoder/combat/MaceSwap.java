@@ -116,6 +116,8 @@ public class MaceSwap extends HintModule {
 
         ItemStack held = mc.player.getMainHandItem();
         if (held.is(Items.MACE)) return;
+        // An axe hit that Axe Swap follows up is left as an axe hit
+        if (AxeSwap.takes(held)) return;
         if (weaponsOnly.get() && !isWeapon(held)) return;
 
         int slot = findMace();

@@ -106,3 +106,11 @@ or "The game is running on a cut-down Java": the launcher runs the game on a Jav
 to a running program. This version looks for a full Java on the computer by itself and uses it. If
 there is none, install a full JDK 21 (for example "Temurin 21 JDK" from adoptium.net, the .msi
 installer) and run it again; the game itself can keep its own Java.
+
+Axe Swap (Melee)
+  When you left click someone while holding an axe, the axe's hit goes out as usual (an axe knocks a
+  raised shield down). Then the module selects your mace, your sword, or the hotbar slot you set, and
+  presses the attack key once more: two hits, one with each weapon. "Delay" is the ticks between the
+  two (1 by default, 0 is the same tick). "Only When Blocking" follows up only on a raised shield.
+  If the axe's hit was not blocked, the target is briefly immune and the second hit only counts for
+  what it does beyond the axe's damage. Mace Swap leaves axe hits alone while this is on.
