@@ -113,6 +113,26 @@ if version in ('1.21.4', '1.21.8'):
         ('click.button()', 'button'),
         ('event.key()', 'keyCode'),
     ])
+elif version == '1.21.10':
+    # One step before 1.21.11: the same code, except that two projectile packages had not been split up
+    # yet and spears did not exist
+    A = 'aicoder/assist/'
+    edit(A + 'Agent.java', [('GAME_VERSION = "1.21.11"', 'GAME_VERSION = "1.21.10"')])
+    edit(A + 'Injector.java', [('1.21.11', '1.21.10')])
+    everywhere([('net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.', 'net.minecraft.world.entity.projectile.windcharge.'),
+                ('net.minecraft.world.entity.projectile.throwableitemprojectile.', 'net.minecraft.world.entity.projectile.')])
+    os.remove(os.path.join(out, A, 'modules', 'SpearLunge.java'))
+    os.remove(os.path.join(out, A, 'modules', 'SpearSmash.java'))
+    edit(A + 'Client.java', [('import aicoder.assist.modules.SpearLunge;\n', ''), ('        add(new SpearLunge());\n', ''),
+                             ('import aicoder.assist.modules.SpearSmash;\n', ''), ('        add(new SpearSmash());\n', '')])
+    # A texture is filtered through the texture itself here, as in 1.21.8
+    edit(A + 'gfx/Backend.java', [
+        ('TextureSetup.singleTexture(((DynamicTexture) texture).getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))',
+         'TextureSetup.singleTexture(((DynamicTexture) texture).getTextureView())'),
+        ('        return new DynamicTexture(() -> "aicoder-assist-" + name, image);',
+         '        DynamicTexture made = new DynamicTexture(() -> "aicoder-assist-" + name, image);\n        made.setFilter(true, false);\n        made.setClamp(true);\n        return made;'),
+        ('import com.mojang.blaze3d.systems.RenderSystem;\nimport com.mojang.blaze3d.textures.FilterMode;\n', ''),
+    ])
 elif version == '1.8.9':
     # A far older game: no official names (the sources here use MCP's), LWJGL 2, fixed-function OpenGL,
     # Java 8. src-1.8.9/aicoder/assist/compat answers the newer names the shared code uses with the old

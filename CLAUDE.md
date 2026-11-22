@@ -286,6 +286,12 @@
 - 原則和戰鬥巨集一樣，另外明確不做躲避偵測的功能
 - 測試：`inject/test.sh`（手動用快取裡的官方 jar 啟動原版，再注入）。腳本裡不要用 `| tail` 接它的輸出，背景的遊戲會讓管線等不到結束
 
+## 注入式客戶端的 1.21.10 與 1.21.8 版
+- `V=1.21.10 ./build.sh`、`V=1.21.8 ./build.sh`（先各跑 `tools/fetch.py` 與 `tools/fetch_fabric.py`）。規則都在 `tools/port_version.py`
+- **1.21.10**：和 1.21.11 幾乎一樣。差別只有兩個投射物套件還沒拆開、沒有長矛（拿掉 `SpearLunge`／`SpearSmash`）、貼圖的線性過濾設在貼圖本身（`setFilter(true, false)`，`TextureSetup.singleTexture` 只吃一個參數）
+- **1.21.8**：介於兩者之間。GUI 繪圖和 1.21.11 一樣走 `GuiRenderState`（`Mesh.buildVertices` 多一個深度參數、`addVertexWith2DPose` 四個參數），畫面與鍵盤掛鉤則和 1.21.4 一樣是純數字（沒有 `KeyEvent`／`MouseButtonEvent`），視窗代號是 `getWindow().getWindow()`。和 1.21.4 共用同一段規則（`old = version == '1.21.4'` 分出只屬於 1.21.4 的部分）；`gen_names.py` 的鍵盤掛鉤參數照 1.21.4、`GuiGraphics.guiRenderState` 照 1.21.11
+- **兩個版本都只有編譯過，使用者明確說不用測試、直接發佈**。之後有人回報這兩版的問題時，先當成沒驗證過的版本來查（1.21.8 有沒有背景模糊、文字是否正常都沒看過）
+
 ## 注入式客戶端的 1.8.9 版（`inject/src-1.8.9/`、`inject/build-1.8.9.sh`）
 - 使用者要求的 1.8.9 版，新版本才有的東西直接不做。產物 `inject/work-1.8.9/AiCoderAssist-1.8.9.jar`／`.exe`；支援原版與 **OptiFine**（使用者的啟動器是 1.8.9＋OF），**不支援 Forge**（Forge 執行時用 SRG 名稱，會明確報錯）
 - 模組只有五個：`TellyBridge`、`LeftClicker`、`RightClicker`、`TriggerBot`、`CrosshairDrift`；選單、兩套外觀、壁紙、小遊戲、按鍵綁定都在。沒有授權檢查（`license/License.java` 是永遠不鎖的替身）
