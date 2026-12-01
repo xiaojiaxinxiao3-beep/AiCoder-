@@ -98,6 +98,7 @@ FABRIC=1 ./test.sh --quickPlaySingleplayer "New World"           # Fabric
 - `site/` 裡放了 `site.py`、`template.html`、圖片，以及各下載包附的 `README.txt`（`site/readme/`）。**成品 jar／exe 不在 repo**，要重新建置後放進對應的子資料夾
 - 更新客戶端時要一起改 `site/readme/assist*-README.txt`（英文，使用者下載包裡的說明）
 - 如果你的環境沒有 Artifact 工具，就把 jar 直接傳給使用者
+- 另有一個只放主題的下載頁「AiCoder 主題合集」：<https://claude.ai/artifact/TAwfaUEbhFm9NbYD3RQAmz>，由 `python3 site/themes.py <資料夾>` 產生（`site/themes-template.html`，沒有圖片）。資料夾裡要有 `pack/`（26.3 的 jar，第一個版本是使用者自己的 `aicoder-client-0.1.0.jar` 改名成 `AiCoder初版.jar`，初版直立式是 `first-columns/build/libs/` 的）與 `pack121/`（1.21.11 的 jar）
 
 ## 8. 檔案在哪
 ```

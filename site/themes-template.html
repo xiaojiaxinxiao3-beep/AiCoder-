@@ -1,0 +1,107 @@
+<title>AiCoder 主題合集</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE everyday: a shelf of game themes to pick from
+   IDEA a shelf of labelled packs: each family a row of cards in its own colour
+   PICTURE none by request; each family's colour carries it
+   COLOUR deep night ground, white ink; each family carries its own accent (magenta, teal, blue-violet, green)
+   TYPE Space Grotesk 700 + Noto Sans TC
+   LAYOUT title and the two "everything" buttons on top; then one band per family, cards in a row (stacked on phones) */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#0b0f1a);--card:light-dark(#ffffff,#131a2a);--ink:light-dark(#121726,#eaf0fb);--muted:light-dark(#545e75,#9aa6c0);--line:light-dark(#d6dcea,#25304a);--btn:light-dark(#121726,#eaf0fb);--btn-ink:light-dark(#ffffff,#0b0f1a);--ok:light-dark(#177a4b,#5fd39a);--bad:light-dark(#a33a2a,#ff8f7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1180px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,48px)/1.08 "Space Grotesk","Noto Sans TC",sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+h2{font:700 clamp(24px,3vw,30px)/1.15 "Space Grotesk","Noto Sans TC",sans-serif;letter-spacing:-.01em;margin:0}
+h3{font-size:18px;margin:0}
+p{margin:0}
+.lede{color:var(--muted);max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:end}
+.all{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+.all .status{flex-basis:100%;text-align:right}
+.warn{margin-top:18px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid #ff2a6d;border-radius:10px;background:var(--card);font-size:15px}
+.family{border-top:1px solid var(--line)}
+.fhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:18px}
+.fhead .sw{width:14px;height:14px;border-radius:4px;background:var(--c);align-self:center}
+.fhead p{color:var(--muted)}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.item{border-top:4px solid var(--c)}
+.tag{align-self:flex-start;font-size:13px;padding:1px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink)}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body ul{margin:0;padding-left:1.2em;color:var(--muted);font-size:15px}
+.file{font-size:14px;color:var(--muted)}
+.file b{color:var(--ink);font-weight:500}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:6px}
+button.dl{font:500 15px/1 "Noto Sans TC",sans-serif;padding:11px 16px;min-height:44px;border-radius:10px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);cursor:pointer}
+button.dl.alt{background:transparent;color:var(--ink)}
+button.dl:hover{filter:brightness(1.12)}
+button.dl:focus-visible{outline:3px solid var(--c,#2f8cff);outline-offset:2px}
+button.dl:disabled{opacity:.45;cursor:default}
+.status{font-size:14px;color:var(--muted)}
+.status.ok{color:var(--ok)}
+.status.bad{color:var(--bad)}
+#unavailable{padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid var(--bad);color:var(--bad)}
+.foot{color:var(--muted);font-size:14px}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}.all{justify-content:flex-start}.all .status{text-align:left}}
+@media(prefers-reduced-motion:no-preference){button.dl{transition:filter .15s}}
+</style>
+
+<section class="band">
+  <div class="inner">
+    <div class="top">
+      <div>
+        <h1>AiCoder 主題合集</h1>
+        <p class="lede">Meteor Client 的 GUI 主題：賽博龐克、第一個版本、液態玻璃、極光玻璃，各有單視窗與直立式兩種版面。每個都是一個 jar，放進 mods 資料夾就好。</p>
+      </div>
+      <div class="all">
+        <button class="dl" data-key="all263" data-status="all" data-name="AiCoder主題合集-26.3.zip">全部 26.3 版</button>
+        <button class="dl alt" data-key="all121" data-status="all" data-name="AiCoder主題合集-1.21.11.zip">全部 1.21.11 版</button>
+        <span class="status" id="st-all" role="status"></span>
+      </div>
+    </div>
+    <p class="warn">賽博龐克、多欄賽博龐克、第一個版本、初版直立式這四個都會<b>取代</b> Meteor 原本的主題，同一時間只能裝其中一個。液態玻璃與極光玻璃是另外加的主題，可以一起裝，在 Meteor 的 GUI 分頁選用。</p>
+    <div id="unavailable" hidden>這個檢視畫面無法儲存檔案。請在 claude.ai 的網頁版或桌面版開啟這個頁面再下載。</div>
+  </div>
+</section>
+
+%%FAMILIES%%
+
+<section class="band">
+  <div class="inner foot">
+    <p>需要 Fabric 與 Meteor Client。26.3 版要 Java 25，1.21.11 版要 Java 21。第一個版本與初版直立式只有 26.3 版。下載的是 zip，解壓後把 jar 放進 .minecraft/mods。</p>
+  </div>
+</section>
+
+<script>
+{
+const FILES = %%FILES%%;
+function bytesOf(b64){const bin=atob(b64);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+const MESSAGES={declined:"已取消。",rate_limited:"已經有一個儲存視窗開著，請先處理它。",unavailable:"這個檢視畫面無法儲存檔案。",extension_not_enabled:"這裡目前不能儲存 zip。",rejected_extension:"這裡目前不能儲存 zip。"};
+const buttons=Array.from(document.querySelectorAll("button.dl"));
+buttons.forEach(b=>{b.disabled=true});
+function setStatus(key,text,kind){const el=document.getElementById("st-"+key);if(!el)return;el.textContent=text;el.className="status"+(kind?" "+kind:"")}
+function start(downloads){
+  if(!downloads){document.getElementById("unavailable").hidden=false;return}
+  buttons.forEach(button=>{
+    button.disabled=false;
+    button.addEventListener("click",async()=>{
+      const slot=button.dataset.status||button.dataset.key;
+      button.disabled=true;
+      setStatus(slot,"請在跳出的視窗確認儲存…");
+      try{
+        await downloads.save({filename:button.dataset.name,data:bytesOf(FILES[button.dataset.key])});
+        setStatus(slot,"已儲存，解壓後把 jar 放進 mods。","ok");
+      }catch(err){
+        const code=err&&err.code;
+        setStatus(slot,MESSAGES[code]||"沒有儲存成功，請再試一次。",code==="declined"?"":"bad");
+      }finally{button.disabled=false}
+    });
+  });
+}
+if(window.claude&&window.claude.use){window.claude.use("downloads").then(start,()=>start(null))}else{start(null)}
+}
+</script>
