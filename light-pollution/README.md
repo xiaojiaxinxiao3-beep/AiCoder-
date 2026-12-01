@@ -1,6 +1,6 @@
 # AiCoder 光污染（`light-pollution/`）
 
-Meteor Client 的 addon，**Minecraft 1.21.11**。五個模組都只負責畫東西，不改任何遊戲行為，也不送任何封包。
+Meteor Client 的 addon，**Minecraft 1.21.11**。七個模組都只負責畫東西，不改任何遊戲行為，也不送任何封包。
 產出 `build/libs/AiCoder光污染-1.21.11.jar`，模組在 Meteor 的 **Lights** 分類。
 
 這個專案是直接對著 1.21.11（Yarn 名稱）寫的，**不是** `mc-1.21.11/port.py` 產生的，也沒有 26.3 版。
@@ -14,6 +14,8 @@ Meteor Client 的 addon，**Minecraft 1.21.11**。五個模組都只負責畫東
 | Hit Wave | 每打到一下，從目標身上擴散一個圓形光圈。朝出手方向的那一側又亮又厚、還多一道往外的刀鋒和一片立起來的弧形光幕（從側面看才不會只剩一條線），繞到後面逐漸變細變淡；外緣銳利、內緣柔和 | 兩個顏色、`radius`、`thickness`、`duration`、`tilt`、`only-players`、`intensity` |
 | Drag Trail | 在箱子、物品欄等畫面裡，游標上拿著物品時後面拖一條流星尾巴 | 兩個顏色、`length`、`width`、`intensity` |
 | Totem Soul | 有玩家爆圖騰時，在原地留下一個和那一瞬間同樣姿勢的身形，內部填滿毛玻璃，往上飄並慢慢消散。只畫身體，不畫手上的物品、裝備和名牌 | 填色、邊線色、`opacity`、`duration`、`rise`、`motes`、`vanilla-particles`（關掉就不顯示原版的綠黃圖騰粒子）、`self`、`through-walls` |
+| Sky Aurora | 天空出現極光：長長的光幕掛在頭頂，下緣最亮、往上淡出，上面有會沿著光幕移動的直條射線，光幕本身也會慢慢擺動。開著時可以把原版的雲關掉 | 兩個顏色、`curtains`（幾道）、`altitude`、`height`、`speed`、`hide-clouds`、`intensity` |
+| Color Haze | 遠處罩上一層有顏色的光霧，霧裡有飄動的光點。光點只存在於遠處，走近就淡掉 | 兩個顏色、`start`（從多遠開始）、`haze`（霧的強度，0 只留光點）、`motes`（光點數量，0 只留霧）、`mote-size`、`intensity` |
 
 `intensity`（Totem Soul 是 `opacity`）就是顏色的濃厚程度：低是淡淡一層，高是實心而且飽和。
 
@@ -22,6 +24,8 @@ Meteor Client 的 addon，**Minecraft 1.21.11**。五個模組都只負責畫東
 - `Glow.java`：共用的繪圖。面向鏡頭的柔光圓點（`dot`）、面向鏡頭的絲帶（`ribbon`，流星尾巴）、環的一段帶子（`band`：兩個半徑加上各自的抬升量，半徑相同、抬升不同就是一道牆；`sides` 4 是方框）。`Glow.strength` 是每個模組畫之前設定的濃度倍率
 - 世界裡的東西都用 Meteor 的 `Render3DEvent` 畫，用 `event.depthRenderer`（有深度測試，會被方塊擋住）
 - **毛玻璃是做出來的樣子，不是真的模糊**：Meteor 的世界渲染只有上色的三角形，沒辦法把後面的畫面模糊掉。做法是乳白的半透明填色、往邊緣淡出、再加一條較亮的細邊
+- Sky Aurora：光幕是跟著鏡頭走的（像天空一樣，走不到它底下），距離由 `gameRenderer.getFarPlaneDistance()` 決定，所以渲染距離很小時極光也會比較近、比較矮。關雲用 `GameOptionsMixin`：`getCloudRenderModeValue()` 在模組開著時回傳 `OFF`，不改玩家存檔裡的設定
+- Color Haze：霧是鏡頭周圍五圈半透明的圓筒牆，一圈比一圈遠；越遠的東西要透過越多圈才看得到，所以顏色越濃。這不是改遊戲的霧，方塊本身的霧色不變。光點放在一個會在各方向重複的盒子裡（位置由編號算出，不用記狀態），所以走到哪裡周圍都有
 - Totem Soul 用的是 Meteor 自己的 `FakePlayerEntity`＋`WireframeEntityRenderer`（和內建的 Pop Chams 一樣）。姿勢另外複製：`pose`、蹲下、揮手進度，以及走路的步伐（`LimbAnimator` 沒有 setter，用兩次 `updateLimbs` 湊出同樣的速度與相位）。`WireframeEntityRenderer` 寫死用 `event.renderer`（穿牆），所以畫的時候暫時把它換成 `depthRenderer`
 - Drag Trail 是唯一需要 mixin 的：`HandledScreenMixin` 掛在 `renderCursorStack` 的開頭（有配方書的畫面——物品欄、工作台、熔爐——自己覆寫了 `render()`，不會經過 `HandledScreen.render`，但都會呼叫這個方法）。形狀是自己實作的 `SimpleGuiElementRenderState`，經 `DrawContextAccessor` 拿到 `GuiRenderState` 後加進去。**GUI 的管線會剔除反向的四邊形**，所以 `quad()` 會先算面積的正負再決定頂點順序
 
