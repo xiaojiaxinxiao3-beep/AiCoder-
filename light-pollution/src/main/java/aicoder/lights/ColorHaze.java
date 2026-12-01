@@ -2,6 +2,7 @@ package aicoder.lights;
 
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.renderer.Renderer3D;
+import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.ColorSetting;
 import meteordevelopment.meteorclient.settings.DoubleSetting;
 import meteordevelopment.meteorclient.settings.IntSetting;
@@ -81,6 +82,23 @@ public class ColorHaze extends Module {
         .build()
     );
 
+    private final Setting<Boolean> tintFog = sgGeneral.add(new BoolSetting.Builder()
+        .name("change-fog")
+        .description("Changes the game's own fog to a blend of the two colors, so the far edge of the world and the horizon take it too.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Double> fogBrightness = sgGeneral.add(new DoubleSetting.Builder()
+        .name("fog-brightness")
+        .description("How bright the changed fog is. Lower suits a dark sky.")
+        .defaultValue(0.6)
+        .range(0, 1)
+        .sliderRange(0, 1)
+        .visible(tintFog::get)
+        .build()
+    );
+
     private static final int LAYERS = 5, SIDES = 48;
 
     private final Color tmp = new Color(), bottom0 = new Color(), mid0 = new Color(), bottom1 = new Color(), mid1 = new Color(), clear = new Color();
@@ -151,6 +169,14 @@ public class ColorHaze extends Module {
             Glow.dot(r, x, y, z, s * 2.6, tmp, 0.22 * glow);
             Glow.dot(r, x, y, z, s, Glow.milk(clear, tmp, 0.55, 1), 0.8 * glow);
         }
+    }
+
+    /** The color of the game's own fog while this is on, or null to leave it alone. */
+    org.joml.Vector4f fogColor() {
+        if (!tintFog.get()) return null;
+        Color a = color1.get(), b = color2.get();
+        float light = (float) (double) fogBrightness.get();
+        return new org.joml.Vector4f((a.r + b.r) / 510f * light, (a.g + b.g) / 510f * light, (a.b + b.b) / 510f * light, 1);
     }
 
     /** Which of the two colors a stretch of the horizon leans to. It turns slowly, and each wall is offset from the last. */

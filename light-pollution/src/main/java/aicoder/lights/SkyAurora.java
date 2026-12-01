@@ -18,7 +18,8 @@ import net.minecraft.util.math.Vec3d;
 /**
  * An aurora in the sky: long curtains of light that hang overhead, bright along their lower edge and
  * fading upwards, streaked with vertical rays that drift along them while the curtains themselves sway.
- * The game's own clouds can be switched off while it is on, so the two do not fight for the same sky.
+ * The game's own clouds can be switched off while it is on, and the sky itself is turned a deep shade of the
+ * two colors (with stars), so the aurora is there at noon as much as at midnight.
  *
  * <p>The curtains follow the camera, the way the sky does: you cannot walk up to one.
  */
@@ -91,6 +92,31 @@ public class SkyAurora extends Module {
         .build()
     );
 
+    private final Setting<Boolean> tintSky = sgGeneral.add(new BoolSetting.Builder()
+        .name("change-sky")
+        .description("Changes the sky itself: it turns a deep shade of the two colors at any time of day, so the aurora shows at noon as well as at night.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Double> skyDarkness = sgGeneral.add(new DoubleSetting.Builder()
+        .name("sky-darkness")
+        .description("How dark the changed sky is. 0 is the two colors at full strength; 1 is black.")
+        .defaultValue(0.72)
+        .range(0, 1)
+        .sliderRange(0, 1)
+        .visible(tintSky::get)
+        .build()
+    );
+
+    private final Setting<Boolean> stars = sgGeneral.add(new BoolSetting.Builder()
+        .name("stars")
+        .description("Keeps the stars out by day too, under the changed sky.")
+        .defaultValue(true)
+        .visible(tintSky::get)
+        .build()
+    );
+
     private static final int STEPS = 72;
     private static SkyAurora instance;
 
@@ -100,6 +126,30 @@ public class SkyAurora extends Module {
 
     public SkyAurora() {
         super(LightsAddon.CATEGORY, "sky-aurora", "Curtains of aurora in the sky, in two colors of your choice, in place of the clouds.");
+    }
+
+    /** The sky's own color while this is on, 0xRRGGBB, or null to leave it alone. */
+    Integer skyColor() {
+        if (!tintSky.get()) return null;
+        return shade(1 - skyDarkness.get());
+    }
+
+    /** The horizon is drawn in the fog's color, so it has to follow the sky or a pale band is left around the world. */
+    org.joml.Vector4f fogColor() {
+        if (!tintSky.get()) return null;
+        int c = shade(Math.min(1, (1 - skyDarkness.get()) * 1.35 + 0.04));
+        return new org.joml.Vector4f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 1);
+    }
+
+    float starBrightness() {
+        return tintSky.get() && stars.get() ? 0.6f : -1;
+    }
+
+    /** Halfway between the two colors, scaled by {@code light}. */
+    private int shade(double light) {
+        Color a = color1.get(), b = color2.get();
+        int red = (int) Math.round((a.r + b.r) / 2.0 * light), green = (int) Math.round((a.g + b.g) / 2.0 * light), blue = (int) Math.round((a.b + b.b) / 2.0 * light);
+        return red << 16 | green << 8 | blue;
     }
 
     /** Asked by the game's cloud setting (through a mixin) every frame. */

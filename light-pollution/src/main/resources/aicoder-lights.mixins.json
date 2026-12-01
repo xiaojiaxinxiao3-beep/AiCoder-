@@ -4,8 +4,10 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "DrawContextAccessor",
+    "FogRendererMixin",
     "GameOptionsMixin",
-    "HandledScreenMixin"
+    "HandledScreenMixin",
+    "SkyRenderingMixin"
   ],
   "injectors": {
     "defaultRequire": 1
