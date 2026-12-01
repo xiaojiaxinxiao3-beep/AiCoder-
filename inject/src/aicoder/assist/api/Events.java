@@ -1,5 +1,7 @@
 package aicoder.assist.api;
 
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
@@ -48,5 +50,21 @@ public final class Events {
         public double frameTime;
         /** How far the game is between two ticks, 0..1. */
         public float tickDelta;
+    }
+
+    /** The server reported something about an entity: 35 is a totem going off, 3 is a death. */
+    public static final class EntityStatusEvent {
+        public Entity entity;
+        public int status;
+    }
+
+    /** A line the server wrote to chat itself (not a player's message). Death messages arrive this way. */
+    public static final class SystemMessageEvent {
+        public Component message;
+    }
+
+    /** Once per frame, after the game's own HUD and any open screen have been drawn. */
+    public static final class HudEvent {
+        public GuiGraphics graphics;
     }
 }

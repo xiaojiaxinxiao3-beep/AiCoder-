@@ -269,7 +269,7 @@
 - 不靠 Fabric、不靠 Meteor：注入到執行中的**原版 1.21.11**。產物 `inject/work/AiCoderAssist.jar` 與 `.exe`（`work/` 不進 repo）。說明、測試範圍與建置流程都在 `inject/README.md`
 - **`inject/src/aicoder/assist/modules/` 與 `aurora/{Fx,Chrome,Aurora,Style}.java` 是產生出來的**：`inject/tools/port_modules.py` 從 `combat-macros/` 和 `aurora-glass/` 轉過來，改那兩邊再重跑 `./build.sh`
 - 程式對著 Mojang 的名稱寫（`work/minecraft-named.jar`），建置時用 tiny-remapper 整包轉成混淆名稱。只有兩種東西要查表（`tools/gen_names.py` → `names.properties`）：被 ASM 改寫的方法、用反射讀的 private 欄位
-- 掛鉤只能是「在方法開頭插入一行靜態呼叫」（執行中的 JVM 不允許加欄位或方法）。目前六個：`Minecraft.tick`、`startAttack`、`GameRenderer.render`、`MultiPlayerGameMode.useItemOn`／`useItem`、`ClientLevel.addEntity`、`KeyboardHandler.keyPress`。在 return 前插入的寫法曾讓 `Gui.render` 驗證失敗，沒有再用
+- 掛鉤只能是「在方法開頭插入一行靜態呼叫」（執行中的 JVM 不允許加欄位或方法）。目前十個（最後三個是 Notifications 用的，見下面）：`Minecraft.tick`、`startAttack`、`GameRenderer.render`、`MultiPlayerGameMode.useItemOn`／`useItem`、`ClientLevel.addEntity`、`KeyboardHandler.keyPress`。在 return 前插入的寫法曾讓 `Gui.render` 驗證失敗，沒有再用
 - 繪圖：`gfx/GuiRenderer` 把四邊形收成一個實作 `GuiElementRenderState` 的 `Mesh`，交給 `GuiGraphics` 裡的 `guiRenderState`（package-private，用反射拿）。座標是 framebuffer 像素，用 pose 縮回 GUI 單位。和 Meteor 一樣，一個 scissor 內先送色塊、再跑 `post()` 的工作（文字）
 - 字體：`gfx/TextRenderer` 照 Meteor 的 `CustomTextRenderer`（五種高度 27～81、`getWidth` 除以 1.5 等）實作，量出來的寬高一致，所以 `Fx` 的排版不用改
 - 官方啟動器附的 Java 21 runtime 含 `java.instrument` 和 `jdk.attach`（查過 Windows 與 Linux 的 `release` 檔），所以 `.exe` 直接用遊戲行程旁邊的 `java.exe` 來注入
@@ -283,6 +283,7 @@
 - **授權（一機一碼）**：`license/HwidProvider.java`（硬體識別碼的 SHA-256）與 `license/License.java`（送出序號與指紋、用 Ed25519 公鑰驗伺服器簽的憑證、快取在遊戲資料夾）。建置時有 `LICENSE_URL` 與 `LICENSE_PUBKEY` 才會把 `license.properties` 放進 jar，沒有就完全沒有授權檢查（下載頁上的是沒有的）。鎖定的地方只有兩處：`Module.setActive()` 不讓開、`Client.tick()` 把開著的關掉。序號由注入器用 agent 參數帶進來，再放進系統屬性 `aicoder.assist.license.key`（Fabric 下 Agent 和客戶端在不同的 class loader，只有系統屬性兩邊都讀得到）。測試伺服器是 `tools/LicenseServer.java`。協定與實測範圍在 `inject/README.md`
   - 使用者問過兩件事，都**不做**：用 ProGuard 混淆（類別名稱維持公開，而且防共用靠的是伺服器簽章）；「下載的只是載入器、模組本體授權後才從伺服器抓下來執行」（和惡意程式的下載器是同一種結構）
 - **遊戲的 Java 沒有 `jdk.attach` 時**（使用者朋友的電腦：`NoClassDefFoundError: com/sun/tools/attach/VirtualMachine`，啟動器用精簡的 Java 跑遊戲）：`Injector.main()` 一開始檢查，載不到就用 `javaThatAttaches()` 找電腦上完整的 Java 重新執行自己（帶 `-Daicoder.assist.relaunched=true` 防止重複），找不到就請使用者裝 JDK 21。細節與實測範圍在 `inject/README.md` 最後一節
+- **Notifications**（Utility，只有注入版，手寫在 `inject/src/.../modules/Notifications.java`，不在 `port_modules.py` 的 `FILES` 裡）：附近有人爆圖騰（「Steve pop 3 totem」）或死亡（帶死因）時，左下角滑出長方形提示，底部有一條往回收的倒數線，並播一聲音符盒的提示音。繪圖在 `aurora/Toasts.java`（用選單同一套 `Ui.panel()`，跟著 STYLE 的外觀）。為它加了三個掛鉤（`ClientPacketListener.handleEntityEvent`、`ChatListener.handleSystemMessage`、`ToastManager.render`）與三個事件（`EntityStatusEvent`、`SystemMessageEvent`、`HudEvent`）。細節與沒測的部分在 `inject/README.md` 最後一節。使用者指定的樣式：長方形、從左往右滑出、風格和 GUI 一樣、底線倒數、要有提示音
 - 原則和戰鬥巨集一樣，另外明確不做躲避偵測的功能
 - 測試：`inject/test.sh`（手動用快取裡的官方 jar 啟動原版，再注入）。腳本裡不要用 `| tail` 接它的輸出，背景的遊戲會讓管線等不到結束
 

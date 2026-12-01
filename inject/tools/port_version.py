@@ -146,6 +146,8 @@ elif version == '1.8.9':
             os.remove(os.path.join(out, A, 'modules', name))
             dropped.append(name[:-5])
     os.remove(os.path.join(out, A, 'gfx', 'Mesh.java'))
+    # The notices of the Notifications module (totems did not exist yet, and its hooks are not made here)
+    os.remove(os.path.join(out, A, 'aurora', 'Toasts.java'))
     # The licence check is not built for this version: License here is the one from src-1.8.9, which never locks
     for name in ('HwidProvider.java',):
         os.remove(os.path.join(out, A, 'license', name))

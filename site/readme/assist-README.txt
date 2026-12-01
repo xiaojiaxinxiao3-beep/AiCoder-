@@ -75,6 +75,12 @@ In the game
   hand and the mace is selected as the press goes through. Order is always spear, chestplate, mace.
 - Wind Jump now throws the charge one tick before the jump key ("Throw Timing" -1), which measured
   about 11 blocks instead of about 9.
+- Notifications (Utility): a small rectangle slides in from the left at the bottom left corner when
+  someone within sight uses up a totem ("Steve pop 3 totem", counted per player) or dies (with the cause
+  from the game's death message, e.g. "Steve was slain by Zombie"). A line along its bottom edge draws
+  back to show how long it stays. It uses the menu's look (aurora or liquid glass) and plays a short
+  chime: high for a totem, low for a death. Settings: totem-pops, deaths, self, mobs, duration,
+  max-shown, bottom-offset, size, sound, volume. Off until you switch it on.
 - Offhand Totem (Utility): when your off hand has no totem it opens the inventory, moves the mouse
   onto a totem, swaps it into the off hand and closes the inventory. "Delay" is the ticks between
   those steps. You see the inventory flash open while it works.

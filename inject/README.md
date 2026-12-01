@@ -36,7 +36,7 @@
 
 ## 怎麼運作
 - `Injector`：用 Java 的 Attach API 找到執行中的 Minecraft，要求它的 JVM 載入這個 jar
-- `Agent`：在遊戲裡被呼叫後，用 ASM 改寫六個已載入的遊戲方法，在開頭插入一行對 `Hooks` 的呼叫。
+- `Agent`：在遊戲裡被呼叫後，用 ASM 改寫十個已載入的遊戲方法，在開頭插入一行對 `Hooks` 的呼叫。
   執行中的 JVM 只允許改方法內容，不能加欄位或方法，所以所有掛鉤都是這種形式
 - `Hooks` → `Client`：把這些時刻變成事件，交給開著的模組
 - `api/`：Meteor 的模組與設定 API 的替身。有了它，模組原始碼可以從 `combat-macros/` 原封不動轉過來
@@ -209,3 +209,11 @@ FABRIC=1 V=1.21.4 ./test.sh --quickPlaySingleplayer "New World"
 - `V=1.21.10 ./build.sh`、`V=1.21.8 ./build.sh`。兩版都沒有長矛的兩個模組，其餘和 1.21.11 相同
 - **只有編譯過，沒有進遊戲測試**（使用者要求直接發佈）。差異與規則寫在根目錄 `CLAUDE.md`
 
+## Notifications（圖騰與死亡提示）
+- **只有注入版有**，手寫在 `src/aicoder/assist/modules/Notifications.java`，不是從 `combat-macros/` 產生的（`port_modules.py` 只覆寫 `FILES` 列出的檔案，不會動它）。1.8.9 沒有（`port_version.py` 會連同 `aurora/Toasts.java` 一起拿掉）。預設關閉，在 Utility 欄開啟
+- 資料來源都是伺服器本來就送給客戶端的：實體事件 35（圖騰）與 3（死亡），以及聊天欄的系統訊息（死因）。每個玩家的圖騰數記在 `pops`（以 UUID），死亡或換世界時歸零
+- 死因：死亡事件一到就先出「died」，1.5 秒內收到的系統訊息如果是 `death.*` 的翻譯鍵、或以該名字開頭，就把名字後面那段換上去（「Steve was slain by Zombie」）；訊息先到也一樣配對。伺服器用外掛自訂死亡訊息、而且名字不在開頭時，只會顯示「died」
+- 三個新掛鉤（都是方法開頭插入）：`ClientPacketListener.handleEntityEvent`（會被呼叫兩次，網路執行緒那一次用 `mc.isSameThread()` 擋掉）、`ChatListener.handleSystemMessage`、`ToastManager.render`（在 HUD 與畫面之後，所以彈窗蓋在聊天欄和死亡畫面上面）。`handleEntityEvent` 是覆寫介面的方法，intermediary 只在介面上列名稱，`fabric_names.py` 因此多了「同名同描述只有一個就用它」的後備
+- 繪圖在 `aurora/Toasts.java`：和選單共用 `AuroraScreen.R` 與 `Ui.panel()`（兩種外觀都跟著 STYLE），`Ui.palette()` 是不畫背景的 `Ui.frame()`。選單沒開時後面沒有模糊，所以面板下面先墊一層暗色。字體只有拉丁字元，其他字元顯示成 `?`
+- 提示音用原版的音符盒音色（`NOTE_BLOCK_CHIME` 高音是圖騰、`NOTE_BLOCK_BELL` 低音是死亡），走 `SimpleSoundInstance.forUI`，注入版沒辦法加自己的音效檔
+- 實測（Linux 單人世界，原版 1.21.11 與 1.21.4，兩種外觀）：用拿圖騰的村民、馴服的狼和自己觸發；圖騰計數、死因、滑入、堆疊、倒數線、蓋在死亡畫面上都看過截圖。**沒測**：其他真人玩家（單人世界做不到，走的是同一條路徑）、多人伺服器、Fabric、1.21.8～1.21.10（這個環境沒有那幾版的檔案，只確認 `port_version.py` 的規則都還對得上）、提示音（這個環境沒有聲音輸出，只確認沒有錯誤）

@@ -14,6 +14,9 @@ TARGETS = [
     ('MultiPlayerGameMode', C + 'multiplayer.MultiPlayerGameMode', 'useItem',
      ['net.minecraft.world.entity.player.Player', 'net.minecraft.world.InteractionHand']),
     ('ClientLevel', C + 'multiplayer.ClientLevel', 'addEntity', ['net.minecraft.world.entity.Entity']),
+    ('ClientPacketListener', C + 'multiplayer.ClientPacketListener', 'handleEntityEvent', ['net.minecraft.network.protocol.game.ClientboundEntityEventPacket']),
+    ('ChatListener', C + 'multiplayer.chat.ChatListener', 'handleSystemMessage', ['net.minecraft.network.chat.Component', 'boolean']),
+    ('ToastManager', C + 'gui.components.toasts.ToastManager', 'render', [C + 'gui.GuiGraphics']),
     ('KeyboardHandler', C + 'KeyboardHandler', 'keyPress', ['long', 'int', C + 'input.KeyEvent']),
 ]
 version = sys.argv[3] if len(sys.argv) > 3 else '1.21.11'

@@ -71,6 +71,7 @@ FABRIC=1 ./test.sh --quickPlaySingleplayer "New World"           # Fabric
 | Telly Bridge（Telly、Speed、Diagonal 三種模式） | 1.21.11 實測；Diagonal 與 Speed 在 1.21.4 只確認編譯 |
 | Cart Bomb（`draw` 預設 4） | 1.21.11 實測 8/8，1.21.4 測過兩輪 |
 | 自訂選單鍵 | 1.21.11 實測 |
+| Notifications（圖騰／死亡彈窗，只有注入版，手寫不是產生的） | 1.21.11 與 1.21.4 用村民、狼、自己實測；沒有用其他真人玩家、Fabric、1.21.8～1.21.10 測過，提示音沒聽過 |
 | 授權（HWID 綁定） | 用本機測試伺服器，1.21.11／1.21.4／Fabric 都實測；Windows 的硬體指紋與 `start-license-server.bat` 沒有實機驗證 |
 
 ## 5. 進行中與還沒做的事
@@ -181,7 +182,7 @@ python3 inject/tools/fetch_fabric.py <版本> inject/work-<版本>   # Fabric Lo
 - `Hooks` 的方法把參數轉成事件物件，`Client.post(事件)` 發給模組。**不能丟例外**（它跑在遊戲自己的方法裡）。
 - `gen_names.py` 的 `TARGETS`：用 Mojang 名稱寫出要掛的方法與參數型別，建置時查出混淆名稱寫進 `names.properties`。
 
-目前六個掛鉤：`Minecraft.tick`、`Minecraft.startAttack`、`GameRenderer.render`、`MultiPlayerGameMode.useItemOn`、`MultiPlayerGameMode.useItem`、`ClientLevel.addEntity`、`KeyboardHandler.keyPress`。
+目前十個掛鉤（後三個是 Notifications 用的 `ClientPacketListener.handleEntityEvent`、`ChatListener.handleSystemMessage`、`ToastManager.render`）：`Minecraft.tick`、`Minecraft.startAttack`、`GameRenderer.render`、`MultiPlayerGameMode.useItemOn`、`MultiPlayerGameMode.useItem`、`ClientLevel.addEntity`、`KeyboardHandler.keyPress`。
 
 **新增掛鉤的步驟**：`TARGETS` 加一筆 → `Agent.patches` 加一筆 → `Hooks` 加方法 → `Events` 加事件類別。
 

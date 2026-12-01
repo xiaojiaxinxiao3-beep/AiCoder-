@@ -40,6 +40,24 @@ final class Ui {
         }
     }
 
+    /**
+     * The same palette and per-frame state as {@link #frame}, without the backdrop: for things drawn over
+     * the game while the menu is closed. Nothing is blurred behind them, so the aurora glass is made denser.
+     */
+    static void palette(Style s, double width, double height) {
+        if (glass()) {
+            Glass.update();
+            Wallpaper.frame(width, height, Client.look.imageOpacity.get());
+            copy(s.green, Glass.ACCENT); copy(s.teal, Fx.mix(Glass.A, Glass.ACCENT, 0.5)); copy(s.violet, Glass.ACCENT2); copy(s.pink, Glass.B);
+            copy(s.mint, Fx.mix(Glass.ACCENT, new Color(255, 255, 255, 255), 0.5));
+            s.title.set(246, 249, 255, 255); s.text.set(228, 235, 255, 255); s.dim.set(226, 234, 255, 232); s.faint.set(206, 218, 248, 168);
+        } else {
+            copy(s.green, AURORA.green); copy(s.teal, AURORA.teal); copy(s.violet, AURORA.violet); copy(s.pink, AURORA.pink); copy(s.mint, AURORA.mint);
+            copy(s.title, AURORA.title); copy(s.text, AURORA.text); copy(s.dim, AURORA.dim); copy(s.faint, AURORA.faint);
+            Aurora.frame(width, height, 0.88, false);
+        }
+    }
+
     private static void copy(Color to, Color from) {
         to.set(from.r, from.g, from.b, from.a);
     }

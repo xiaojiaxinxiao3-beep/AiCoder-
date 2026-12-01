@@ -76,6 +76,9 @@ public final class Agent {
         patches.add(patch(names, "MultiPlayerGameMode.useItem", "useItem", "A2"));
         patches.add(patch(names, "ClientLevel.addEntity", "entityAdded", "A1"));
         patches.add(patch(names, "KeyboardHandler.keyPress", "key", "I3", "A4"));
+        patches.add(patch(names, "ClientPacketListener.handleEntityEvent", "entityStatus", "A1"));
+        patches.add(patch(names, "ChatListener.handleSystemMessage", "systemMessage", "A1", "I2"));
+        patches.add(patch(names, "ToastManager.render", "hud", "A1"));
 
         ClassFileTransformer transformer = new ClassFileTransformer() {
             @Override

@@ -1,7 +1,10 @@
 package aicoder.assist;
 
 import aicoder.assist.api.Events;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
@@ -16,6 +19,9 @@ public final class Hooks {
     private static final Events.InteractItemEvent USE_ITEM = new Events.InteractItemEvent();
     private static final Events.EntityAddedEvent ENTITY = new Events.EntityAddedEvent();
     private static final Events.Render3DEvent FRAME = new Events.Render3DEvent();
+    private static final Events.EntityStatusEvent STATUS = new Events.EntityStatusEvent();
+    private static final Events.SystemMessageEvent MESSAGE = new Events.SystemMessageEvent();
+    private static final Events.HudEvent HUD = new Events.HudEvent();
     private static long lastFrame;
 
     private Hooks() {
@@ -81,6 +87,43 @@ public final class Hooks {
             lastFrame = now;
             FRAME.tickDelta = Client.mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
             Client.post(FRAME);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    /**
+     * The game was told something happened to an entity. The game's handler runs twice for each packet:
+     * first on the network thread, where it only hands the packet over, then on the game's own thread.
+     * Only the second counts.
+     */
+    public static void entityStatus(Object packet) {
+        try {
+            if (!Client.mc.isSameThread() || Client.mc.level == null) return;
+            ClientboundEntityEventPacket event = (ClientboundEntityEventPacket) packet;
+            STATUS.entity = event.getEntity(Client.mc.level);
+            STATUS.status = event.getEventId();
+            if (STATUS.entity != null) Client.post(STATUS);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    /** {@code overlay} is 1 for text shown above the hotbar instead of in chat. */
+    public static void systemMessage(Object message, int overlay) {
+        try {
+            if (overlay != 0 || message == null) return;
+            MESSAGE.message = (Component) message;
+            Client.post(MESSAGE);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    public static void hud(Object graphics) {
+        try {
+            HUD.graphics = (GuiGraphics) graphics;
+            Client.post(HUD);
         } catch (Throwable t) {
             t.printStackTrace();
         }

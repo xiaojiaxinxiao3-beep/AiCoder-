@@ -14,6 +14,7 @@ import aicoder.assist.modules.CrystalMacro;
 import aicoder.assist.modules.LeftClicker;
 import aicoder.assist.modules.MaceDive;
 import aicoder.assist.modules.MaceSwap;
+import aicoder.assist.modules.Notifications;
 import aicoder.assist.modules.RightClicker;
 import aicoder.assist.modules.SpearLunge;
 import aicoder.assist.modules.OffhandTotem;
@@ -79,6 +80,7 @@ public final class Client {
         add(new LeftClicker());
         add(new MaceDive());
         add(new MaceSwap());
+        add(new Notifications());
         add(new RightClicker());
         add(new SpearLunge());
         add(new OffhandTotem());

@@ -35,7 +35,8 @@ import java.util.Map;
  * 1920x1080 window, smaller on smaller windows.
  */
 public class AuroraScreen extends Screen {
-    private static final GuiRenderer R = new GuiRenderer();
+    /** Shared with {@link Toasts}, so the font is only baked once. */
+    static final GuiRenderer R = new GuiRenderer();
     private static final Style S = new Style();
 
     /** Something that can be clicked, registered while drawing. Later entries are on top. */
