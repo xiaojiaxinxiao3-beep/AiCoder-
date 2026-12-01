@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "aicoder-lights",
+  "version": "${version}",
+  "name": "AiCoder Light Pollution",
+  "description": "Meteor Client modules that only draw: a ring when you jump, lights that circle you, a wave on every hit, a tail behind dragged items, and a soul that rises when a totem goes off.",
+  "authors": [
+    "AiCoder"
+  ],
+  "contact": {
+    "sources": "https://github.com/xiaojiaxinxiao3-beep/AiCoder-"
+  },
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "aicoder.lights.LightsAddon"
+    ]
+  },
+  "mixins": [
+    "aicoder-lights.mixins.json"
+  ],
+  "custom": {
+    "meteor-client:color": "120,200,255",
+    "modmenu": {
+      "parent": {
+        "id": "meteor-client"
+      }
+    }
+  },
+  "depends": {
+    "java": ">=${jdk_version}",
+    "minecraft": "${minecraft_version}",
+    "meteor-client": "*"
+  }
+}

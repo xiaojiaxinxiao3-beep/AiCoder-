@@ -265,6 +265,18 @@
   - `CLIENT_LAG = 2`：畫面上的珍珠比伺服器慢的 tick 數，是在單人世界試出來的。26.3 在這個環境只有 5 FPS，結果有雜訊；1.21.11（OpenGL，流暢）用這個值從仰角 15° 到 85° 六次全中
 - 實測方式：`--quickPlaySingleplayer "New World"` 直接進世界，用聊天指令給物品、`/tp @s x y z yaw pitch` 設定視角（xdotool 的相對滑鼠移動在這裡無效）、`/data get entity @s Pos` 讀結果。超平坦世界要先 `/difficulty peaceful`，否則史萊姆會把人推走
 
+## 光污染 addon（`light-pollution/`）
+- Meteor addon，**只有 1.21.11，直接對著 Yarn 名稱手寫**（不是 `port.py` 產生的，沒有 26.3 版）。套件 `aicoder.lights`，mod id `aicoder-lights`，產出 `AiCoder光污染-1.21.11.jar`，模組在 Meteor 的 Lights 分類。五個模組都只畫東西。細節在 `light-pollution/README.md`
+- `JumpRing`（跳躍光圈，預設 `Blocks`：地面切成小方塊、波經過時各浮起一片薄板）、`MeteorOrbit`（環繞光點）、`HitWave`（打擊光圈）、`DragTrail`（物品欄拖曳尾巴）、`TotemSoul`（爆圖騰的魂魄）。共用繪圖在 `Glow.java`
+- 使用者指定過、不要改回去的：
+  - 方塊光圈的方塊要**小**（`block-size` 預設 0.25），大方塊看起來不圓；而且要從**腳下**開始
+  - 環繞光點靜止時要**對稱**：所有光點在同一個圓上等距，不能各有各的軌道或速度（會擠在一起）
+  - 魂魄是**玩家身形內部填滿毛玻璃**，不是外發光；**只畫身體**，不畫手上的物品與名牌（`copyInv` false、覆寫 `shouldRenderName()`）
+  - 每個模組都有顏色濃度（`intensity`，魂魄是 `opacity`）：使用者嫌第一版太淡
+- 毛玻璃只是做出來的樣子（乳白半透明＋邊緣淡出＋亮邊），沒有真的模糊背景：Meteor 的世界渲染只有上色三角形
+- `DragTrail` 的兩個坑：(1) 有配方書的畫面（物品欄、工作台、熔爐）不經過 `HandledScreen.render`，要掛在 `renderCursorStack` 開頭；(2) GUI 管線會剔除反向的四邊形，`quad()` 要照面積正負排頂點順序
+- 實測方式：`light-pollution/` 下 `./gradlew runClient`，`.toggle <模組>`、`.settings <模組> <設定> <值>`；自己的魂魄只在第三人稱畫（F5）。單人世界只能用自己爆圖騰來測，別的玩家沒測過
+
 ## 注入式客戶端：AiCoder Assist（`inject/`）
 - 不靠 Fabric、不靠 Meteor：注入到執行中的**原版 1.21.11**。產物 `inject/work/AiCoderAssist.jar` 與 `.exe`（`work/` 不進 repo）。說明、測試範圍與建置流程都在 `inject/README.md`
 - **`inject/src/aicoder/assist/modules/` 與 `aurora/{Fx,Chrome,Aurora,Style}.java` 是產生出來的**：`inject/tools/port_modules.py` 從 `combat-macros/` 和 `aurora-glass/` 轉過來，改那兩邊再重跑 `./build.sh`
