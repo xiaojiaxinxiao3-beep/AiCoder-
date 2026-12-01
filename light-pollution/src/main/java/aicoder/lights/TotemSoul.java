@@ -2,6 +2,7 @@ package aicoder.lights;
 
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
+import meteordevelopment.meteorclient.events.world.ParticleEvent;
 import meteordevelopment.meteorclient.renderer.Renderer3D;
 import meteordevelopment.meteorclient.renderer.ShapeMode;
 import meteordevelopment.meteorclient.settings.BoolSetting;
@@ -19,6 +20,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
+import net.minecraft.particle.ParticleTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +80,13 @@ public class TotemSoul extends Module {
         .build()
     );
 
+    private final Setting<Boolean> vanillaParticles = sgGeneral.add(new BoolSetting.Builder()
+        .name("vanilla-particles")
+        .description("Keeps the game's own green and yellow totem particles. Off: only the soul shows.")
+        .defaultValue(true)
+        .build()
+    );
+
     private final Setting<Boolean> self = sgGeneral.add(new BoolSetting.Builder()
         .name("self")
         .description("Also for your own totems. Your own soul is only drawn in third person, so it does not cover your view.")
@@ -117,6 +126,12 @@ public class TotemSoul extends Module {
         synchronized (popped) {
             popped.add(entity.getId());
         }
+    }
+
+    /** The game's own totem burst is a stream of single particles; each one can be turned away here. */
+    @EventHandler
+    private void onParticle(ParticleEvent event) {
+        if (!vanillaParticles.get() && event.particle.getType() == ParticleTypes.TOTEM_OF_UNDYING) event.cancel();
     }
 
     @EventHandler

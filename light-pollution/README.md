@@ -13,7 +13,7 @@ Meteor Client 的 addon，**Minecraft 1.21.11**。五個模組都只負責畫東
 | Meteor Orbit | 光點繞著自己轉，後面拖著流星尾巴。所有光點在同一個（稍微傾斜、慢慢轉向的）圓上等距排列，站著不動時永遠對稱；每個光點的圓心是「延遲跟著你」的，所以加速時會被甩在後面再追上來。畫在世界裡，第一人稱與第三人稱都看得到 | `count`（1～8）、每個光點的頭／尾兩個顏色、`radius`、`speed`、`size`、`tail`、`drag`、`intensity` |
 | Hit Wave | 每打到一下，從目標身上擴散一個圓形光圈。朝出手方向的那一側又亮又厚、還多一道往外的刀鋒和一片立起來的弧形光幕（從側面看才不會只剩一條線），繞到後面逐漸變細變淡；外緣銳利、內緣柔和 | 兩個顏色、`radius`、`thickness`、`duration`、`tilt`、`only-players`、`intensity` |
 | Drag Trail | 在箱子、物品欄等畫面裡，游標上拿著物品時後面拖一條流星尾巴 | 兩個顏色、`length`、`width`、`intensity` |
-| Totem Soul | 有玩家爆圖騰時，在原地留下一個和那一瞬間同樣姿勢的身形，內部填滿毛玻璃，往上飄並慢慢消散。只畫身體，不畫手上的物品、裝備和名牌 | 填色、邊線色、`opacity`、`duration`、`rise`、`motes`、`self`、`through-walls` |
+| Totem Soul | 有玩家爆圖騰時，在原地留下一個和那一瞬間同樣姿勢的身形，內部填滿毛玻璃，往上飄並慢慢消散。只畫身體，不畫手上的物品、裝備和名牌 | 填色、邊線色、`opacity`、`duration`、`rise`、`motes`、`vanilla-particles`（關掉就不顯示原版的綠黃圖騰粒子）、`self`、`through-walls` |
 
 `intensity`（Totem Soul 是 `opacity`）就是顏色的濃厚程度：低是淡淡一層，高是實心而且飽和。
 
