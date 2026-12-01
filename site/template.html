@@ -342,6 +342,26 @@ code {
       </div>
     </article>
     <article class="release">
+      <div class="shot"><img alt="遊戲內畫面六格：腳下擴散的小方塊光圈、繞著玩家的流星光點、打到村民時的弧形光圈、物品欄裡拖著尾巴的劍、往上飄的半透明身形" src="data:image/jpeg;base64,%%IMG_LIGHTS%%"></div>
+      <div class="info">
+        <h2>光污染 · 五個特效模組</h2>
+        <p>不是主題也不是巨集：五個只負責畫東西的模組，在 Meteor 的 Lights 分類，預設都關著。每個都能選顏色和濃度。</p>
+        <ul>
+          <li>Jump Ring：跳起來時，腳下往外擴散一圈小方塊組成的光圈</li>
+          <li>Meteor Orbit：流星光點等距繞著你轉，加速時會被甩在後面；第一、第三人稱都看得到</li>
+          <li>Hit Wave：每打到一下，從目標擴散一個像劍氣的光圈</li>
+          <li>Drag Trail：箱子或物品欄裡拖著物品時，後面有流星尾巴</li>
+          <li>Totem Soul：玩家爆圖騰時，留下那一瞬間姿勢的毛玻璃身形往上飄散</li>
+          <li>只有 1.21.11；毛玻璃是做出來的質感，不會真的模糊後面的畫面</li>
+        </ul>
+        <p class="file"><b>AiCoder光污染-1.21.11.jar</b> · %%KB_LIGHTS%% KB · v1.0.0</p>
+        <div class="actions">
+          <button class="dl" id="dl-lights" data-key="lights" data-name="AiCoder光污染-1.21.11.zip">下載 1.21.11 版</button>
+          <span class="status" id="st-lights" role="status"></span>
+        </div>
+      </div>
+    </article>
+    <article class="release">
       <div class="shot"><img alt="原版 Minecraft 1.21.11 被注入後的畫面：左邊是液態玻璃多欄版面與 STYLE 外觀設定視窗，面板裡透出背景圖片；右邊是粉紫色的液態玻璃單視窗三欄版面" src="data:image/jpeg;base64,%%IMG_ASSIST%%"></div>
       <div class="info">
         <h2>AiCoder Assist · 注入式（1.21.11 與 1.21.4）</h2>
@@ -439,6 +459,7 @@ const FILES = {
   glasscol121: "%%ZIP_GLASSCOL121%%",
   aurora121: "%%ZIP_AURORA121%%",
   auroracol121: "%%ZIP_AURORACOL121%%",
+  lights: "%%ZIP_LIGHTS%%",
   all121: "%%ZIP_ALL121%%"
 };
 

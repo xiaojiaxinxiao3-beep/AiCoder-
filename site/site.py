@@ -49,6 +49,11 @@ for tag, folder in (('%%ZIP_ASSIST4%%', 'assist4'), ('%%ZIP_ASSIST4BAT%%', 'assi
     with zipfile.ZipFile(zbuf, 'w', zipfile.ZIP_DEFLATED) as z:
         for n in sorted(os.listdir(os.path.join(root, folder))): z.write(os.path.join(root, folder, n), n)
     extra[tag] = base64.b64encode(zbuf.getvalue()).decode()
+lbuf = io.BytesIO()
+with zipfile.ZipFile(lbuf, 'w', zipfile.ZIP_STORED) as z: z.write(os.path.join(root, 'lights', 'AiCoder光污染-1.21.11.jar'), 'AiCoder光污染-1.21.11.jar')
+extra['%%ZIP_LIGHTS%%'] = base64.b64encode(lbuf.getvalue()).decode()
+extra['%%IMG_LIGHTS%%'] = b64(os.path.join(root, 'lights.jpg'))
+extra['%%KB_LIGHTS%%'] = str(round(os.path.getsize(os.path.join(root, 'lights', 'AiCoder光污染-1.21.11.jar')) / 1024))
 for key, val in extra.items(): html = html.replace(key, val)
 for key, val in {
   '%%IMG_AURORA%%': b64(os.path.join(root,'aurora.jpg')), '%%IMG_AURORACOL%%': b64(os.path.join(root,'auroracol.jpg')), '%%ZIP_AURORA%%': items[5][1], '%%ZIP_AURORACOL%%': items[6][1], '%%KB_AURORA%%': str(round(items[5][2]/1024)), '%%KB_AURORACOL%%': str(round(items[6][2]/1024)),
