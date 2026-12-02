@@ -119,3 +119,17 @@ Axe Swap (Melee)
   two (1 by default, 0 is the same tick). "Only When Blocking" follows up only on a raised shield.
   If the axe's hit was not blocked, the target is briefly immune and the second hit only counts for
   what it does beyond the axe's damage. Mace Swap leaves axe hits alone while this is on.
+
+Lights (the fourth column in the menu): things that only draw, nothing that plays for you
+  Jump Ring     A translucent frame (blocks, a circle or a square) spreads over the ground on each jump.
+  Meteor Orbit  Small lights with tails circle you.
+  Hit Wave      A ring spreads from whatever was under your crosshair when you pressed attack.
+  Drag Trail    The item on your cursor in an inventory screen leaves a shooting-star tail.
+  Totem Soul    A glass figure of a player rises and fades where their totem went off (a simple
+                figure of boxes, not a copy of their pose).
+  Sky Aurora    Curtains of aurora in the sky, in two colors; hides the clouds and can turn the
+                sky itself a deep shade of the two colors, by day too.
+  Color Haze    Colored mist at the far edge of the world, and drifting motes.
+  There is no color picker: each color is three sliders (red, green, blue).
+  Compared with the Meteor addon these come from: the game's own fog color is not changed, and the
+  game's own totem particles cannot be hidden.

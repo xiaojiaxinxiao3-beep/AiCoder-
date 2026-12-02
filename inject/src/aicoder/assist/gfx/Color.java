@@ -27,6 +27,10 @@ public class Color {
         return this;
     }
 
+    public Color set(Color other) {
+        return set(other.r, other.g, other.b, other.a);
+    }
+
     int argb() {
         return (clamp(a) << 24) | (clamp(r) << 16) | (clamp(g) << 8) | clamp(b);
     }

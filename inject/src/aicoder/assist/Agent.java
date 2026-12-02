@@ -79,6 +79,12 @@ public final class Agent {
         patches.add(patch(names, "ClientPacketListener.handleEntityEvent", "entityStatus", "A1"));
         patches.add(patch(names, "ChatListener.handleSystemMessage", "systemMessage", "A1", "I2"));
         patches.add(patch(names, "ToastManager.render", "hud", "A1"));
+        // lights>
+        patches.add(patch(names, "GameRenderer.getFov", "world", "I3"));
+        patches.add(patch(names, "LevelRenderer.addSkyPass", "sky", "A0"));
+        patches.add(patch(names, "ClientPacketListener.handleEntityEvent", "entityEvent", "A1"));
+        patches.add(patch(names, "AbstractContainerScreen.renderCarriedItem", "carried", "A1"));
+        // <lights
 
         ClassFileTransformer transformer = new ClassFileTransformer() {
             @Override

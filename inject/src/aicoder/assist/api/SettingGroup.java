@@ -12,7 +12,9 @@ public class SettingGroup {
     }
 
     public <T> Setting<T> add(Setting<T> setting) {
-        settings.add(setting);
+        // A color is shown and stored as its three channels
+        if (setting instanceof ColorSetting) settings.addAll(java.util.Arrays.asList(((ColorSetting) setting).channels));
+        else settings.add(setting);
         return setting;
     }
 }

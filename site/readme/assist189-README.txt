@@ -35,3 +35,14 @@ What has been tested
   Java 8, the injector handed over to a newer Java), the menu, and 15 second runs of Telly, Telly Up,
   Telly Replay and Speed without a fall. Not tested: Windows, the .exe, public servers, Forge (not
   supported), the clickers, Trigger Bot and Crosshair Drift against a real target, the small games.
+
+Lights (the fourth column in the menu): things that only draw, nothing that plays for you
+  Jump Ring     A translucent frame (blocks, a circle or a square) spreads over the ground on each jump.
+  Meteor Orbit  Small lights with tails circle you.
+  Hit Wave      A ring spreads from whatever was under your crosshair when you pressed attack.
+  Drag Trail    The item on your cursor in an inventory screen leaves a shooting-star tail.
+  Sky Aurora    Curtains of aurora in the sky, in two colors; hides the clouds.
+  Color Haze    Colored mist at the far edge of the world, and drifting motes.
+  There is no color picker: each color is three sliders (red, green, blue).
+  Compared with the Meteor addon these come from: the game's own fog color is not changed; the sky's own
+  color is not changed either, and there is no Totem Soul (this version has no totems).

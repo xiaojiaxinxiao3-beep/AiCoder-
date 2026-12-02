@@ -128,4 +128,40 @@ public final class Hooks {
             t.printStackTrace();
         }
     }
+
+    // lights>
+    /** Inside the game's world drawing. {@code hand} is 0 for the one call that comes right after the world and before the hand. */
+    public static void world(int hand) {
+        try {
+            if (hand == 0) aicoder.assist.lights.Lights.world(Client.mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    public static void sky(Object levelRenderer) {
+        try {
+            aicoder.assist.lights.Scene.sky(levelRenderer);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    public static void entityEvent(Object packet) {
+        try {
+            aicoder.assist.lights.Scene.entityEvent(packet);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    /** An inventory screen is about to draw the item on the cursor. */
+    public static void carried(Object graphics) {
+        try {
+            aicoder.assist.lights.DragTrail.draw(graphics, aicoder.assist.lights.Scene.carrying());
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+    // <lights
 }

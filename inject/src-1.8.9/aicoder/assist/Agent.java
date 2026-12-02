@@ -97,6 +97,9 @@ public final class Agent {
         patches.add(patch(names, "Minecraft.runTick", "tick"));
         patches.add(patch(names, "Minecraft.dispatchKeypresses", "key"));
         patches.add(patch(names, "EntityRenderer.updateCameraAndRender", "frame"));
+        patches.add(patch(names, "Minecraft.clickMouse", "attack"));
+        patches.add(patch(names, "EffectRenderer.renderParticles", "world"));
+        patches.add(patch(names, "GuiContainer.drawItemStack", "carried"));
 
         ClassFileTransformer transformer = new ClassFileTransformer() {
             @Override

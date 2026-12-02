@@ -12,7 +12,9 @@ import java.lang.reflect.Field;
  */
 public final class Hooks {
     private static final Events.Render3DEvent FRAME = new Events.Render3DEvent();
+    private static final Events.DoAttackEvent ATTACK = new Events.DoAttackEvent();
     private static long lastFrame;
+    private static float tickDelta;
     private static Field timer;
 
     private Hooks() {
@@ -50,8 +52,37 @@ public final class Hooks {
                 timer.setAccessible(true);
             }
             FRAME.tickDelta = ((net.minecraft.util.Timer) timer.get(Client.mc.real())).renderPartialTicks;
+            tickDelta = FRAME.tickDelta;
             Client.mc.sync();
             Client.post(FRAME);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    /** The attack key went down (or is held): the game is about to act on what the crosshair is on. */
+    public static void attack() {
+        try {
+            Client.mc.sync();
+            Client.post(ATTACK);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    /** Inside the game's world drawing, just before the particles. */
+    public static void world() {
+        try {
+            aicoder.assist.lights.Lights.world(tickDelta);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
+    /** An inventory screen is about to draw an item that is not in a slot: the one on the cursor. */
+    public static void carried() {
+        try {
+            aicoder.assist.lights.DragTrail.draw(null, aicoder.assist.lights.Scene.carrying());
         } catch (Throwable t) {
             t.printStackTrace();
         }

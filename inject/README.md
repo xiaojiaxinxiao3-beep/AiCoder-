@@ -217,3 +217,21 @@ FABRIC=1 V=1.21.4 ./test.sh --quickPlaySingleplayer "New World"
 - 繪圖在 `aurora/Toasts.java`：和選單共用 `AuroraScreen.R` 與 `Ui.panel()`（兩種外觀都跟著 STYLE），`Ui.palette()` 是不畫背景的 `Ui.frame()`。選單沒開時後面沒有模糊，所以面板下面先墊一層暗色。字體只有拉丁字元，其他字元顯示成 `?`
 - 提示音用原版的音符盒音色（`NOTE_BLOCK_CHIME` 高音是圖騰、`NOTE_BLOCK_BELL` 低音是死亡），走 `SimpleSoundInstance.forUI`，注入版沒辦法加自己的音效檔
 - 實測（Linux 單人世界，原版 1.21.11 與 1.21.4，兩種外觀）：用拿圖騰的村民、馴服的狼和自己觸發；圖騰計數、死因、滑入、堆疊、倒數線、蓋在死亡畫面上都看過截圖。**沒測**：其他真人玩家（單人世界做不到，走的是同一條路徑）、多人伺服器、Fabric、1.21.8～1.21.10（這個環境沒有那幾版的檔案，只確認 `port_version.py` 的規則都還對得上）、提示音（這個環境沒有聲音輸出，只確認沒有錯誤）
+
+## 光污染模組（Lights 分類，只有 1.21.11 與 1.8.9）
+來源是 repo 裡的 Meteor addon `light-pollution/`（1.21.11、Yarn 命名）。移過來的是使用者給的那份 zip 裡的七個模組（當時 addon 還沒有 Place Shrink 與 Break Grow，這兩個沒有移：它們要改方塊的繪製，不是在方法開頭插一行呼叫做得到的），都只畫東西：Jump Ring、Meteor Orbit、Hit Wave、Drag Trail、Totem Soul、Sky Aurora、Color Haze。
+
+- **模組本體是兩個版本共用的**：`src/aicoder/assist/lights/` 裡的模組、`Glow`、`MeshBuilder`、`Renderer3D`、`DrawEvent`、`Lights` 完全不碰遊戲。要問遊戲的事都經過 `Scene`（玩家位置、鏡頭、準心下的生物、方塊有沒有碰撞箱、雲、滑鼠、畫 GUI 色塊），實際畫三角形的是 `Backend3D`；這兩個檔每個版本各一份（1.21.11 在 `src/`，1.8.9 在 `src-1.8.9/`）
+- **顏色設定**：`api/ColorSetting` 在設定清單裡是紅、綠、藍三個整數設定（`SettingGroup.add` 放進去的是那三個），選單沒有調色盤；透明度固定用預設值
+- **1.21.11 的掛鉤**（仍然只是在方法開頭插一行呼叫）
+  - 世界繪圖：`GameRenderer.getFov(Camera, float, boolean)` 的開頭，只在第三個參數是 false 的那一次動作。那一次呼叫緊接在 `LevelRenderer.renderLevel` 之後、清深度畫手之前，投影矩陣還是世界的，model-view 已經還原成單位矩陣，所以 `Backend3D` 自己把頂點轉到鏡頭座標（位置減鏡頭、乘鏡頭旋轉的共軛）
+  - 畫法：自己建兩條管線（`core/position_color`、三角形、混色、不剔除、不寫深度，一條測深度一條不測），`RenderType.create` 是 package-private，用反射找「static、參數是 (String, RenderSetup)」的那個方法，不需要名稱表
+  - 天空：`LevelRenderer.addSkyPass` 的開頭改 `levelRenderState.skyRenderState` 的 `skyColor`／`starBrightness`（欄位用型別找）
+  - 圖騰：`ClientPacketListener.handleEntityEvent` 的開頭；這個方法會先在網路執行緒進來一次，只處理主執行緒那一次
+  - 拖曳尾跡：`AbstractContainerScreen.renderCarriedItem` 的開頭，色塊交給 `GuiRenderState`
+- **1.8.9 的掛鉤**：`EffectRenderer.renderParticles` 的開頭（鏡頭已經架好，座標以視角實體的腳為原點，用 `Tessellator` 立即畫，畫完把狀態還原）、`Minecraft.clickMouse`（Hit Wave 用，`Events.DoAttackEvent`）、`GuiContainer.drawItemStack`（拖曳尾跡；畫面當時的平移從 model-view 矩陣讀回來抵銷）
+  - **坑**：切換貼圖單元要用 `GlStateManager.setActiveTexture`。用 `OpenGlHelper.setActiveTexture` 的話 `GlStateManager` 不知道單元換了，之後的 `disableTexture2D()` 被它的快取吃掉，結果整批三角形套著粒子貼圖畫成透明（第一版完全沒畫面就是這個）
+- **和 Meteor 版不一樣的地方**：改不了遊戲自己的霧色（要改回傳值，掛鉤做不到），所以 Color Haze 沒有 `change-fog`；圖騰的原版粒子關不掉；Totem Soul 沒有 Meteor 的線框渲染器可用，改成六個方塊拼的人形（不是玩家當下的姿勢）；隱藏雲是直接改遊戲的雲選項、關閉模組時改回來。1.8.9 另外沒有改天空顏色（`Scene.SKY`）也沒有 Totem Soul（`Scene.TOTEMS`）
+- **其他版本**（1.21.4／1.21.8／1.21.9／1.21.10）沒有這些模組：`port_version.py` 開頭把 `lights/` 整個拿掉，並刪掉 `Hooks`／`Agent`／`Client` 裡用 `// lights>` 和 `// <lights` 夾住的段落
+- `tools/fabric_names.py`：intermediary 只在最先宣告的類別列出方法，覆寫的方法（`handleEntityEvent` 宣告在介面上）改用「同名同描述的唯一一個」來找
+- 實測（Linux）：1.21.11 原版七個模組都看到畫面（跳躍環、流星、對鐵巨人的打擊波紋、物品欄拖曳尾跡、自己的圖騰靈魂、極光＋天空變色、霧）；1.8.9 原版六個模組都看到畫面。沒測：兩版的 Fabric／OptiFine、Windows、1.8.9 隱藏雲在 OptiFine 下有沒有效、別的玩家的圖騰
