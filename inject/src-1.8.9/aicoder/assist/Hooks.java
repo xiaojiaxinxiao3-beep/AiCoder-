@@ -87,4 +87,13 @@ public final class Hooks {
             t.printStackTrace();
         }
     }
+
+    /** The game is about to right click a block. */
+    public static void useBlock(Object pos, Object side) {
+        try {
+            aicoder.assist.lights.Scene.clickedBlock(pos, side);
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
 }

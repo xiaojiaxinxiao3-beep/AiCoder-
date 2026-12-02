@@ -140,6 +140,12 @@ public final class Scene {
         return new int[]{at.getX(), at.getY(), at.getZ(), next.getX(), next.getY(), next.getZ()};
     }
 
+    /** From the game's right click on a block, before it acts. */
+    public static void clickedBlock(Object pos, Object side) {
+        BlockPos at = (BlockPos) pos, next = at.offset((net.minecraft.util.EnumFacing) side);
+        PlaceShrink.clicked(new int[]{at.getX(), at.getY(), at.getZ(), next.getX(), next.getY(), next.getZ()});
+    }
+
     /** What is in a cell: 0 nothing, 1 only a liquid, 2 a block. */
     public static int kind(int x, int y, int z) {
         net.minecraft.block.material.Material material = mc.theWorld.getBlockState(new BlockPos(x, y, z)).getBlock().getMaterial();

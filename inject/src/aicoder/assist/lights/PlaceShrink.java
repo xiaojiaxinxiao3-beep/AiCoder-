@@ -83,49 +83,75 @@ public class PlaceShrink extends Module {
 
     @Override
     public void onDeactivate() {
-        aimed = null;
+        clicks.clear();
         placed.clear();
     }
 
-    /** The two cells a click on the block under the crosshair could fill: that block itself and the one against the face looked at. */
-    private int[] aimed;
-    private final boolean[] wasSolid = new boolean[2];
-    private final int[] wasKind = new int[2];
+    /** A right click on a block that has not been looked at again yet: the two cells it could fill, and what was in them. */
+    private static final class Click {
+        final int[] cells;
+        final boolean[] wasSolid = new boolean[2];
+        final int[] wasKind = new int[2];
+        int ticks;
+
+        Click(int[] cells) {
+            this.cells = cells;
+        }
+    }
+
+    private final List<Click> clicks = new ArrayList<>();
+    private static PlaceShrink instance;
 
     /**
-     * There is no word from the game that a block was placed, so it is seen: the cells the crosshair
-     * pointed at a tick ago are looked at again. An empty cell that now holds a block, or a plant that is
-     * now a solid block, was a placement.
+     * From the game's own right click on a block, before it acts: {x, y, z} of the block clicked and of
+     * the cell against the face clicked. Every click comes by here, however many there are in one tick,
+     * so fast clicking misses nothing; and only your own clicks do.
      */
-    @EventHandler
-    private void onTick(TickEvent.Pre event) {
-        if (!Scene.ready()) {
-            aimed = null;
-            return;
+    public static void clicked(int[] cells) {
+        if (instance == null) instance = Lights.get(PlaceShrink.class);
+        if (instance == null || !instance.isActive() || !Scene.ready()) return;
+        instance.settle();
+        Click click = new Click(cells);
+        for (int i = 0; i < 2; i++) {
+            click.wasKind[i] = Scene.kind(cells[i * 3], cells[i * 3 + 1], cells[i * 3 + 2]);
+            click.wasSolid[i] = Scene.solid(cells[i * 3], cells[i * 3 + 1], cells[i * 3 + 2]);
         }
-        if (aimed != null) {
+        instance.clicks.add(click);
+    }
+
+    /** Looks again at the cells of earlier clicks: an empty cell that now holds a block, or a plant that is now a solid block, was a placement. */
+    private void settle() {
+        for (int n = clicks.size() - 1; n >= 0; n--) {
+            Click click = clicks.get(n);
             for (int i = 0; i < 2; i++) {
-                int x = aimed[i * 3], y = aimed[i * 3 + 1], z = aimed[i * 3 + 2];
-                boolean now = i == 1 ? wasKind[i] != 2 && Scene.kind(x, y, z) == 2 : !wasSolid[i] && Scene.solid(x, y, z);
+                int x = click.cells[i * 3], y = click.cells[i * 3 + 1], z = click.cells[i * 3 + 2];
+                boolean now = i == 1 ? click.wasKind[i] != 2 && Scene.kind(x, y, z) == 2 : !click.wasSolid[i] && Scene.solid(x, y, z);
                 if (!now) continue;
                 Placed p = new Placed();
                 p.x = x + 0.5;
                 p.y = y + 0.5;
                 p.z = z + 0.5;
                 placed.add(p);
-            }
-        }
-        aimed = Scene.aim();
-        if (aimed != null) {
-            for (int i = 0; i < 2; i++) {
-                wasKind[i] = Scene.kind(aimed[i * 3], aimed[i * 3 + 1], aimed[i * 3 + 2]);
-                wasSolid[i] = Scene.solid(aimed[i * 3], aimed[i * 3 + 1], aimed[i * 3 + 2]);
+                clicks.remove(n);
+                break;
             }
         }
     }
 
     @EventHandler
+    private void onTick(TickEvent.Pre event) {
+        if (!Scene.ready()) {
+            clicks.clear();
+            return;
+        }
+        settle();
+        // A click that placed nothing (a door opened, no block in hand) is forgotten after a moment
+        for (int n = clicks.size() - 1; n >= 0; n--) if (++clicks.get(n).ticks > 3) clicks.remove(n);
+    }
+
+    @EventHandler
     private void onRender(DrawEvent event) {
+        settle();
         if (placed.isEmpty()) return;
         Glow.strength = intensity.get();
         Renderer3D r = throughWalls.get() ? event.renderer : event.depthRenderer;
