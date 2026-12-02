@@ -89,6 +89,9 @@ public final class Client {
         add(new TriggerBot());
         add(new WindJump());
         add(new WindPearl());
+        // lights>
+        for (Module module : aicoder.assist.lights.Lights.modules()) add(module);
+        // <lights
         load();
         aicoder.assist.license.License.begin();
         System.out.println("[" + NAME + "] ready, " + modules.size() + " modules. Right Shift opens the menu.");

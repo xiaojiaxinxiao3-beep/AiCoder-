@@ -92,6 +92,7 @@ public final class Hooks {
         }
     }
 
+<<<<<<< HEAD
     /**
      * The game was told something happened to an entity. The game's handler runs twice for each packet:
      * first on the network thread, where it only hands the packet over, then on the game's own thread.
@@ -104,28 +105,60 @@ public final class Hooks {
             STATUS.entity = event.getEntity(Client.mc.level);
             STATUS.status = event.getEventId();
             if (STATUS.entity != null) Client.post(STATUS);
+=======
+    // lights>
+    /** Inside the game's world drawing. {@code hand} is 0 for the one call that comes right after the world and before the hand. */
+    public static void world(int hand) {
+        try {
+            if (hand == 0) aicoder.assist.lights.Lights.world(Client.mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+>>>>>>> bb1dde5 (AiCoder Assist: the light modules (Lights column) for 1.21.11 and 1.8.9)
         } catch (Throwable t) {
             t.printStackTrace();
         }
     }
 
+<<<<<<< HEAD
     /** {@code overlay} is 1 for text shown above the hotbar instead of in chat. */
     public static void systemMessage(Object message, int overlay) {
         try {
             if (overlay != 0 || message == null) return;
             MESSAGE.message = (Component) message;
             Client.post(MESSAGE);
+=======
+    public static void sky(Object levelRenderer) {
+        try {
+            aicoder.assist.lights.Scene.sky(levelRenderer);
+>>>>>>> bb1dde5 (AiCoder Assist: the light modules (Lights column) for 1.21.11 and 1.8.9)
         } catch (Throwable t) {
             t.printStackTrace();
         }
     }
 
+<<<<<<< HEAD
     public static void hud(Object graphics) {
         try {
             HUD.graphics = (GuiGraphics) graphics;
             Client.post(HUD);
+=======
+    public static void entityEvent(Object packet) {
+        try {
+            aicoder.assist.lights.Scene.entityEvent(packet);
+>>>>>>> bb1dde5 (AiCoder Assist: the light modules (Lights column) for 1.21.11 and 1.8.9)
         } catch (Throwable t) {
             t.printStackTrace();
         }
     }
+<<<<<<< HEAD
+=======
+
+    /** An inventory screen is about to draw the item on the cursor. */
+    public static void carried(Object graphics) {
+        try {
+            aicoder.assist.lights.DragTrail.draw(graphics, aicoder.assist.lights.Scene.carrying());
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+    // <lights
+>>>>>>> bb1dde5 (AiCoder Assist: the light modules (Lights column) for 1.21.11 and 1.8.9)
 }

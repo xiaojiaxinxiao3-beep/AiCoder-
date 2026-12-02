@@ -76,9 +76,18 @@ public final class Agent {
         patches.add(patch(names, "MultiPlayerGameMode.useItem", "useItem", "A2"));
         patches.add(patch(names, "ClientLevel.addEntity", "entityAdded", "A1"));
         patches.add(patch(names, "KeyboardHandler.keyPress", "key", "I3", "A4"));
+<<<<<<< HEAD
         patches.add(patch(names, "ClientPacketListener.handleEntityEvent", "entityStatus", "A1"));
         patches.add(patch(names, "ChatListener.handleSystemMessage", "systemMessage", "A1", "I2"));
         patches.add(patch(names, "ToastManager.render", "hud", "A1"));
+=======
+        // lights>
+        patches.add(patch(names, "GameRenderer.getFov", "world", "I3"));
+        patches.add(patch(names, "LevelRenderer.addSkyPass", "sky", "A0"));
+        patches.add(patch(names, "ClientPacketListener.handleEntityEvent", "entityEvent", "A1"));
+        patches.add(patch(names, "AbstractContainerScreen.renderCarriedItem", "carried", "A1"));
+        // <lights
+>>>>>>> bb1dde5 (AiCoder Assist: the light modules (Lights column) for 1.21.11 and 1.8.9)
 
         ClassFileTransformer transformer = new ClassFileTransformer() {
             @Override

@@ -46,6 +46,14 @@ def everywhere(pairs):
                 open(full, 'w', encoding='utf-8').write(new)
 
 
+if version != '1.8.9':
+    # The light modules are written for 1.21.11 and 1.8.9 only: here they and everything that calls them
+    # (marked // lights> ... // <lights) are left out
+    shutil.rmtree(os.path.join(out, 'aicoder/assist/lights'))
+    for name in ('Hooks.java', 'Agent.java', 'Client.java'):
+        edit('aicoder/assist/' + name, [(r'(?s) *// lights>.*?// <lights\n', '')], regex=True)
+    edit('aicoder/assist/api/Category.java', [('List.of(EXPLOSIVES, MELEE, UTILITY, LIGHTS)', 'List.of(EXPLOSIVES, MELEE, UTILITY)')])
+
 if version in ('1.21.4', '1.21.8'):
     # 1.21.8 sits between the two: it draws its GUI the way 1.21.11 does, and hands screens and the
     # keyboard hook raw numbers the way 1.21.4 does
@@ -206,7 +214,7 @@ elif version == '1.8.9':
                                 '                        || machine.getSystemProperties().getProperty(Agent.ERROR_PROPERTY) != null) throw e;\n'
                                 '                }\n')])
     # No module of the Explosives column exists in this version
-    edit(A + 'api/Category.java', [('List.of(EXPLOSIVES, MELEE, UTILITY)', 'List.of(MELEE, UTILITY)')])
+    edit(A + 'api/Category.java', [('List.of(EXPLOSIVES, MELEE, UTILITY, LIGHTS)', 'List.of(MELEE, UTILITY, LIGHTS)')])
     edit(A + 'gfx/GuiRenderer.java', [('import net.minecraft.client.gui.GuiGraphics;', 'import aicoder.assist.compat.GuiGraphics;')])
     edit(A + 'aurora/AuroraScreen.java', [
         ('import net.minecraft.client.gui.GuiGraphics;\nimport net.minecraft.client.gui.screens.Screen;\nimport com.mojang.blaze3d.platform.InputConstants;\n'

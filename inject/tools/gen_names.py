@@ -23,6 +23,15 @@ version = sys.argv[3] if len(sys.argv) > 3 else '1.21.11'
 if version in ('1.21.4', '1.21.8'):
     TARGETS[-1] = ('KeyboardHandler', C + 'KeyboardHandler', 'keyPress', ['long', 'int', 'int', 'int', 'int'])
 
+if version == '1.21.11':
+    # The light modules: after the world is drawn, the sky, a totem going off, the item on the cursor
+    TARGETS += [
+        ('GameRenderer', C + 'renderer.GameRenderer', 'getFov', [C + 'Camera', 'float', 'boolean']),
+        ('LevelRenderer', C + 'renderer.LevelRenderer', 'addSkyPass', ['com.mojang.blaze3d.framegraph.FrameGraphBuilder', C + 'Camera', 'com.mojang.blaze3d.buffers.GpuBufferSlice']),
+        ('ClientPacketListener', C + 'multiplayer.ClientPacketListener', 'handleEntityEvent', ['net.minecraft.network.protocol.game.ClientboundEntityEventPacket']),
+        ('AbstractContainerScreen', C + 'gui.screens.inventory.AbstractContainerScreen', 'renderCarriedItem', [C + 'gui.GuiGraphics', 'int', 'int']),
+    ]
+
 out = {}
 for key, owner, name, args in TARGETS:
     out[key] = m.cls(owner).replace('.', '/')

@@ -307,6 +307,12 @@
 - **1.21.8**：介於兩者之間。GUI 繪圖和 1.21.11 一樣走 `GuiRenderState`（`Mesh.buildVertices` 多一個深度參數、`addVertexWith2DPose` 四個參數），畫面與鍵盤掛鉤則和 1.21.4 一樣是純數字（沒有 `KeyEvent`／`MouseButtonEvent`），視窗代號是 `getWindow().getWindow()`。和 1.21.4 共用同一段規則（`old = version == '1.21.4'` 分出只屬於 1.21.4 的部分）；`gen_names.py` 的鍵盤掛鉤參數照 1.21.4、`GuiGraphics.guiRenderState` 照 1.21.11
 - **這三個版本都只有編譯過，使用者明確說不用測試、直接發佈**。之後有人回報這兩版的問題時，先當成沒驗證過的版本來查（1.21.8 有沒有背景模糊、文字是否正常都沒看過）
 
+## 注入式客戶端的光污染模組（Lights 分類，只有 1.21.11 與 1.8.9）
+- 來源是 `light-pollution/` 的七個模組（Place Shrink、Break Grow 沒有移：要改方塊的繪製，掛鉤做不到）。這七個模組**不是**由 `port_modules.py` 產生的，是手工移到 `inject/src/aicoder/assist/lights/`，直接改那裡；Meteor 版改了效果時，這邊要手動跟著改
+- 模組本體兩個版本共用、完全不碰遊戲；要問遊戲的事都經過 `lights/Scene`，畫三角形是 `lights/Backend3D`，這兩個檔每個版本各一份（`src/` 與 `src-1.8.9/`）。新增光效模組：寫在 `src/.../lights/`，加進 `Lights.modules()`
+- 其他四個版本沒有：`port_version.py` 開頭刪掉 `lights/` 和 `// lights>`…`// <lights` 夾住的段落。在 `Hooks`／`Agent`／`Client` 加光效相關的程式要放在這對記號裡
+- 掛鉤、畫法、和 Meteor 版的差異（沒有改霧色、1.8.9 沒有改天空與 Totem Soul、Totem Soul 是方塊人形）、踩到的坑（1.8.9 要用 `GlStateManager.setActiveTexture`）與實測範圍都在 `inject/README.md` 的「光污染模組」一節
+
 ## 注入式客戶端的 1.8.9 版（`inject/src-1.8.9/`、`inject/build-1.8.9.sh`）
 - 使用者要求的 1.8.9 版，新版本才有的東西直接不做。產物 `inject/work-1.8.9/AiCoderAssist-1.8.9.jar`／`.exe`；支援原版與 **OptiFine**（使用者的啟動器是 1.8.9＋OF），**不支援 Forge**（Forge 執行時用 SRG 名稱，會明確報錯）
 - 模組只有五個：`TellyBridge`、`LeftClicker`、`RightClicker`、`TriggerBot`、`CrosshairDrift`；選單、兩套外觀、壁紙、小遊戲、按鍵綁定都在。沒有授權檢查（`license/License.java` 是永遠不鎖的替身）

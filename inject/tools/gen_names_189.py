@@ -28,6 +28,10 @@ method('Minecraft', C + 'Minecraft', 'runTick')
 method('Minecraft', C + 'Minecraft', 'dispatchKeypresses')
 method('Minecraft', C + 'Minecraft', 'getMinecraft')
 method('EntityRenderer', C + 'renderer/EntityRenderer', 'updateCameraAndRender', '(FJ)V')
+# The light modules: the attack key, the world drawing just before the particles, the item on the cursor
+method('Minecraft', C + 'Minecraft', 'clickMouse')
+method('EffectRenderer', C + 'particle/EffectRenderer', 'renderParticles')
+method('GuiContainer', C + 'gui/inventory/GuiContainer', 'drawItemStack')
 for name in ('timer', 'launchedVersion'):
     out['Minecraft.' + name] = fields[classes[C + 'Minecraft'], name]
 with open(sys.argv[2], 'w') as f:
