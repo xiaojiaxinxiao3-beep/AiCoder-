@@ -8,6 +8,7 @@
     "FogRendererMixin",
     "GameOptionsMixin",
     "HandledScreenMixin",
+    "ParticleUtilMixin",
     "SkyRenderingMixin"
   ],
   "injectors": {

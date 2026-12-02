@@ -1,8 +1,6 @@
 package aicoder.lights;
 
-import meteordevelopment.meteorclient.events.entity.player.AttackEntityEvent;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
-import meteordevelopment.meteorclient.events.world.ParticleEvent;
 import meteordevelopment.meteorclient.renderer.Renderer3D;
 import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.ColorSetting;
@@ -10,21 +8,20 @@ import meteordevelopment.meteorclient.settings.DoubleSetting;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A hit with a mace sends a wide ring out along the ground from under the target, in place of the burst
- * of block dust the game throws up for a mace smash. It lies flat, level with the ground, and reaches
- * further than the ring of an ordinary hit (Hit Wave).
+ * Stands in for the game's own mace smash effect. Where the game would throw up its burst of block dust
+ * (a mace hit landed while falling), a wide ring spreads along the ground from under the target instead.
+ * It lies flat, level with the ground, and reaches further than the ring of an ordinary hit (Hit Wave).
+ * A mace hit that is not a smash has no dust in the game, and gets no ring here either.
  */
 public class MaceWave extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
@@ -81,22 +78,8 @@ public class MaceWave extends Module {
 
     private final Setting<Boolean> hideParticles = sgGeneral.add(new BoolSetting.Builder()
         .name("hide-particles")
-        .description("Removes the game's own block dust from a mace smash, so the ring takes its place.")
+        .description("Leaves out the game's own block dust, so the ring takes its place. Off: both show.")
         .defaultValue(true)
-        .build()
-    );
-
-    private final Setting<Boolean> onlySmash = sgGeneral.add(new BoolSetting.Builder()
-        .name("only-smash")
-        .description("Only for a smash: a mace hit while falling more than a block and a half. Off: every hit with a mace.")
-        .defaultValue(false)
-        .build()
-    );
-
-    private final Setting<Boolean> onlyPlayers = sgGeneral.add(new BoolSetting.Builder()
-        .name("only-players")
-        .description("Only when what you hit is a player.")
-        .defaultValue(false)
         .build()
     );
 
@@ -106,39 +89,32 @@ public class MaceWave extends Module {
 
     private final List<Wave> waves = new ArrayList<>();
     private final Color tmp = new Color();
-    private long dustUntil;
+    private static MaceWave instance;
 
     public MaceWave() {
-        super(LightsAddon.CATEGORY, "mace-wave", "A wide ring along the ground from a mace hit, in place of the game's dust.");
+        super(LightsAddon.CATEGORY, "mace-wave", "A wide ring along the ground in place of the dust of a mace smash.");
     }
 
     @Override
     public void onDeactivate() {
         waves.clear();
-        dustUntil = 0;
     }
 
-    @EventHandler
-    private void onAttack(AttackEntityEvent event) {
-        if (mc.player == null || !(event.entity instanceof LivingEntity target)) return;
-        if (!mc.player.getMainHandStack().isOf(Items.MACE)) return;
-        if (onlyPlayers.get() && !(target instanceof PlayerEntity)) return;
-        if (onlySmash.get() && mc.player.fallDistance <= 1.5) return;
+    /**
+     * From the game's own code for the smash effect (through a mixin), with the block the target stood on.
+     * Returns true when the game's dust should be left out.
+     */
+    public static boolean smash(BlockPos ground) {
+        if (Modules.get() == null) return false;
+        if (instance == null) instance = Modules.get().get(MaceWave.class);
+        if (instance == null || !instance.isActive()) return false;
 
         Wave wave = new Wave();
-        wave.x = target.getX();
-        wave.y = target.getY() + 0.06;
-        wave.z = target.getZ();
-        waves.add(wave);
-        // The dust is the server's answer to this hit, so it arrives a moment later
-        dustUntil = System.currentTimeMillis() + 1200;
-    }
-
-    /** The smash dust is a burst of single particles of one kind; each is turned away while the window is open. */
-    @EventHandler
-    private void onParticle(ParticleEvent event) {
-        if (!hideParticles.get() || System.currentTimeMillis() > dustUntil) return;
-        if (event.particle.getType() == ParticleTypes.DUST_PILLAR) event.cancel();
+        wave.x = ground.getX() + 0.5;
+        wave.y = ground.getY() + 1.06;
+        wave.z = ground.getZ() + 0.5;
+        instance.waves.add(wave);
+        return instance.hideParticles.get();
     }
 
     @EventHandler

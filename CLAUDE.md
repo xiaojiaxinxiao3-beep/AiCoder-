@@ -271,7 +271,7 @@
 - 後來加的兩個環境模組：`SkyAurora`（天空極光，兩色，開著時用 `GameOptionsMixin` 讓 `getCloudRenderModeValue()` 回傳 OFF 來關雲）、`ColorHaze`（遠處的色霧＝鏡頭周圍五圈半透明圓筒牆，加上只在遠處出現的光點）。兩個都跟著鏡頭、距離取自 `getFarPlaneDistance()`；只在渲染距離 3 的測試環境看過。**使用者要的是「直接改變環境」而且白天也要有極光**：所以極光開著時 `Environment.java`＋`SkyRenderingMixin`／`FogRendererMixin` 把天空色、星星、霧色都換掉（`change-sky`、`change-fog`），不要改回只在上面疊一層
 - `PlaceShrink`（放方塊時方形箱子縮小）與 `BreakGrow`（挖方塊時箱子隨進度變大、破掉時彈開，並用 `BlockRenderManagerMixin` 蓋掉原版裂痕）。使用者要求：**挖掘要連別人的也顯示**（`others`，讀 Meteor 的 `WorldRendererAccessor.meteor$getBlockBreakingInfos()`，單人世界測不到）；**放置只顯示自己的**（`PlaceBlockEvent` 本來就只有自己放的才會發，不要改成偵測世界上所有新方塊）
 - `HitBox`：打到玩家時顯示對方的碰撞箱（毛玻璃、下到上兩色漸層）再淡掉，`fade-speed` 可調；用 `AttackEntityEvent`，單人世界只能把 `only-players` 關掉打生物來測
-- `MaceWave`：重錘命中時沿地面擴散的大光圈（預設半徑 5.5，要比 `HitWave` 的 2.2 大），命中後 1.2 秒內用 `ParticleEvent` 擋掉原版重擊的 `DUST_PILLAR` 粒子。**測試陷阱**：用 xdotool 很難抓到「下落中」的那一下（幾次都是落地後才打到，沒有重擊加成也沒有碎屑），擋粒子是用指令方塊持續噴 `dust_pillar` 再打一下來驗的
+- `MaceWave`：**取代**原版重錘重擊的碎屑效果，沿地面擴散的大光圈（預設半徑 5.5，要比 `HitWave` 的 2.2 大）。`ParticleUtilMixin` 掛在 `ParticleUtil.spawnSmashAttackParticles` 開頭：在那裡加光圈並取消碎屑，所以**沒有墜落攻擊就沒有效果**（使用者明確要求；第一版是每一下重錘都出光圈，被否決）。實測方式：讓角色站在 5 格高的柱子上按住 W 走下去、同時連點左鍵砸底下的鐵巨人，用血量有沒有重擊加成確認（100 → 約 78）；`/tp` 到空中再點一下的做法抓不到下落中的那一下
 - 使用者指定過、不要改回去的：
   - 方塊光圈的方塊要**小**；放置／破壞的箱子**一律是方形**（照方塊真實形狀的版本被否決，「超過方塊沒關係」）（`block-size` 預設 0.25），大方塊看起來不圓；而且要從**腳下**開始
   - 環繞光點靜止時要**對稱**：所有光點在同一個圓上等距，不能各有各的軌道或速度（會擠在一起）
