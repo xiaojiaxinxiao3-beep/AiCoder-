@@ -242,3 +242,4 @@ FABRIC=1 V=1.21.4 ./test.sh --quickPlaySingleplayer "New World"
 - 這兩個模組的實測（Linux 原版，兩個版本）：放方塊有縮小的方塊、挖方塊有跟著進度長大的方塊、破掉後彈開。沒測：別的玩家挖的方塊、創造模式
 - **測試陷阱（1.8.9）**：Xvfb 下遊戲視窗沒有輸入焦點時，按住左鍵不會開始挖（單擊攻擊照樣有效），看起來像模組壞了。先 `xdotool windowfocus $(xdotool search --name "Minecraft 1.8.9")` 再按兩次 Esc
 - **Place Shrink 改成跟著每一下右鍵**（使用者回報 drag click 放太快時顯示不到；原因是原本每個 tick 只看一次準心那格，一個 tick 放好幾顆或準心移走就漏掉）：1.21.11 用原本就有的 `useItemOn` 掛鉤、1.8.9 新增 `PlayerControllerMP.onPlayerRightClick` 掛鉤，在遊戲動作之前記下被點的那格與鄰格當時的內容（`PlaceShrink.clicked()`），之後（下一次點擊、每個 tick、每一幀）回頭看有沒有變成方塊，3 個 tick 沒變就丟掉。這樣也只會算自己放的。Break Grow 仍然是每 tick 比對。實測（Speed Telly，一個 tick 放好幾顆）：1.21.11 用掉 117 顆、偵測 117 次；1.8.9 用掉 123 顆、偵測 124 次。真的 drag click（實體滑鼠）沒測
+- 1.8.9 的 Hit Box 後來實測過（Linux 原版，`only-players` 關掉打盔甲架）：碰撞箱有出現、兩色漸層、會淡出。六個版本在合併後都重新編譯過
