@@ -59,20 +59,11 @@ for key, value in props.items():
         continue
     name = methods.get((owner, d, value))
     if name is None:
-<<<<<<< HEAD
         # An override: intermediary names the method where it is first declared (an interface, a parent
         # class). With the same obfuscated name and descriptor there, and only one such, that is the one.
         hits = {v for (o, dd, n), v in methods.items() if dd == d and n == value}
         if len(hits) == 1:
             name = hits.pop()
-=======
-        # An override: intermediary names a method only in the class that first declares it. The same
-        # obfuscated name and descriptor anywhere else is that declaration (obfuscated names are per class,
-        # so this is only taken when every such class agrees).
-        found = {v for (o, dd, n), v in methods.items() if dd == d and n == value}
-        if len(found) == 1:
-            name = found.pop()
->>>>>>> bb1dde5 (AiCoder Assist: the light modules (Lights column) for 1.21.11 and 1.8.9)
     if name is None:
         sys.exit('fabric_names: no intermediary name for %s (%s.%s%s)' % (key, owner, value, d))
     out[key] = name

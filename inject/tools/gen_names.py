@@ -28,7 +28,6 @@ if version == '1.21.11':
     TARGETS += [
         ('GameRenderer', C + 'renderer.GameRenderer', 'getFov', [C + 'Camera', 'float', 'boolean']),
         ('LevelRenderer', C + 'renderer.LevelRenderer', 'addSkyPass', ['com.mojang.blaze3d.framegraph.FrameGraphBuilder', C + 'Camera', 'com.mojang.blaze3d.buffers.GpuBufferSlice']),
-        ('ClientPacketListener', C + 'multiplayer.ClientPacketListener', 'handleEntityEvent', ['net.minecraft.network.protocol.game.ClientboundEntityEventPacket']),
         ('AbstractContainerScreen', C + 'gui.screens.inventory.AbstractContainerScreen', 'renderCarriedItem', [C + 'gui.GuiGraphics', 'int', 'int']),
     ]
 
