@@ -52,7 +52,7 @@ public final class Scene {
     private static final Vector3f axis = new Vector3f();
     private static final BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
     private static CloudStatus cloudsBefore;
-    private static Field levelState, guiState;
+    private static Field levelState, guiState, minePos, mineProgress, mineOthers;
 
     public static boolean ready() {
         return mc.player != null && mc.level != null;
@@ -133,6 +133,70 @@ public final class Scene {
     public static double[] target() {
         if (!ready() || !(mc.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return null;
         return new double[]{target.getX(), target.getY(), target.getZ(), target.getBbHeight(), target instanceof Player ? 1 : 0};
+    }
+
+    /**
+     * The block under the crosshair and the cell against the face looked at, as {x, y, z, x, y, z}, or
+     * null when the crosshair is not on a block.
+     */
+    public static int[] aim() {
+        if (!(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return null;
+        BlockPos at = hit.getBlockPos(), next = at.relative(hit.getDirection());
+        return new int[]{at.getX(), at.getY(), at.getZ(), next.getX(), next.getY(), next.getZ()};
+    }
+
+    /** From the game's right click on a block, before it acts. */
+    public static void clickedBlock(Object result) {
+        net.minecraft.world.phys.BlockHitResult hit = (net.minecraft.world.phys.BlockHitResult) result;
+        BlockPos at = hit.getBlockPos(), next = at.relative(hit.getDirection());
+        PlaceShrink.clicked(new int[]{at.getX(), at.getY(), at.getZ(), next.getX(), next.getY(), next.getZ()});
+    }
+
+    /** What is in a cell: 0 nothing, 1 only a liquid, 2 a block. */
+    public static int kind(int x, int y, int z) {
+        cell.set(x, y, z);
+        net.minecraft.world.level.block.state.BlockState state = mc.level.getBlockState(cell);
+        return state.isAir() ? 0 : state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock ? 1 : 2;
+    }
+
+    /** Whether the attack key itself is held. */
+    public static boolean attackDown() {
+        return mc.options.keyAttack.isDown();
+    }
+
+    /** The block the player is mining as {x, y, z, progress 0..1}, or null. */
+    public static double[] mining() {
+        try {
+            if (mc.gameMode == null || !mc.gameMode.isDestroying()) return null;
+            if (minePos == null) {
+                minePos = net.minecraft.client.multiplayer.MultiPlayerGameMode.class.getDeclaredField(Names.shared().get("MultiPlayerGameMode.destroyBlockPos"));
+                mineProgress = net.minecraft.client.multiplayer.MultiPlayerGameMode.class.getDeclaredField(Names.shared().get("MultiPlayerGameMode.destroyProgress"));
+                minePos.setAccessible(true);
+                mineProgress.setAccessible(true);
+            }
+            BlockPos pos = (BlockPos) minePos.get(mc.gameMode);
+            return new double[]{pos.getX(), pos.getY(), pos.getZ(), mineProgress.getFloat(mc.gameMode)};
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Blocks other players are mining, as far as the server has said: {miner's entity number, x, y, z, stage 0..9} each. */
+    @SuppressWarnings("unchecked")
+    public static void othersMining(java.util.List<int[]> out) {
+        try {
+            if (mineOthers == null) {
+                mineOthers = LevelRenderer.class.getDeclaredField(Names.shared().get("LevelRenderer.destroyingBlocks"));
+                mineOthers.setAccessible(true);
+            }
+            for (net.minecraft.server.level.BlockDestructionProgress info : ((java.util.Map<Integer, net.minecraft.server.level.BlockDestructionProgress>) mineOthers.get(mc.levelRenderer)).values()) {
+                if (info.getId() == mc.player.getId()) continue;
+                BlockPos pos = info.getPos();
+                out.add(new int[]{info.getId(), pos.getX(), pos.getY(), pos.getZ(), info.getProgress()});
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Switches the game's clouds off, remembering what they were set to; false puts that back. */

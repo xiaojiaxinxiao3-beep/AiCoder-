@@ -13,8 +13,8 @@ public final class Lights {
     private static long lastFrame;
 
     public static Module[] modules() {
-        return Scene.TOTEMS ? new Module[]{new JumpRing(), new MeteorOrbit(), new HitWave(), new DragTrail(), new TotemSoul(), new SkyAurora(), new ColorHaze()}
-            : new Module[]{new JumpRing(), new MeteorOrbit(), new HitWave(), new DragTrail(), new SkyAurora(), new ColorHaze()};
+        return Scene.TOTEMS ? new Module[]{new JumpRing(), new MeteorOrbit(), new HitWave(), new DragTrail(), new TotemSoul(), new SkyAurora(), new ColorHaze(), new PlaceShrink(), new BreakGrow()}
+            : new Module[]{new JumpRing(), new MeteorOrbit(), new HitWave(), new DragTrail(), new SkyAurora(), new ColorHaze(), new PlaceShrink(), new BreakGrow()};
     }
 
     static <T extends Module> T get(Class<T> type) {

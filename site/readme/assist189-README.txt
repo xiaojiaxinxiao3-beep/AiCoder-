@@ -43,6 +43,9 @@ Lights (the fourth column in the menu): things that only draw, nothing that play
   Drag Trail    The item on your cursor in an inventory screen leaves a shooting-star tail.
   Sky Aurora    Curtains of aurora in the sky, in two colors; hides the clouds.
   Color Haze    Colored mist at the far edge of the world, and drifting motes.
+  Place Shrink  A filled cube around each block you place shrinks into it and vanishes.
+  Break Grow    A filled cube grows inside the block you are mining and pops when it breaks; also on
+                blocks other players are mining. The game's own cracks stay (they cannot be hidden here).
   There is no color picker: each color is three sliders (red, green, blue).
   Compared with the Meteor addon these come from: the game's own fog color is not changed; the sky's own
   color is not changed either, and there is no Totem Soul (this version has no totems).

@@ -309,7 +309,7 @@
 - **這三個版本都只有編譯過，使用者明確說不用測試、直接發佈**。之後有人回報這兩版的問題時，先當成沒驗證過的版本來查（1.21.8 有沒有背景模糊、文字是否正常都沒看過）
 
 ## 注入式客戶端的光污染模組（Lights 分類，只有 1.21.11 與 1.8.9）
-- 來源是 `light-pollution/` 的七個模組（Place Shrink、Break Grow 沒有移：要改方塊的繪製，掛鉤做不到）。這七個模組**不是**由 `port_modules.py` 產生的，是手工移到 `inject/src/aicoder/assist/lights/`，直接改那裡；Meteor 版改了效果時，這邊要手動跟著改
+- 來源是 `light-pollution/` 的九個模組（1.8.9 沒有 Totem Soul）。注入端沒有放置／破壞事件：Place Shrink 在每一下右鍵點方塊的掛鉤裡記下那格與鄰格、之後回頭看有沒有變成方塊（每 tick 只看一次的第一版在 drag click 時會漏，不要改回去）；Break Grow 是每個 tick 比對準心那格；`hide-cracks` 沒有。這些模組**不是**由 `port_modules.py` 產生的，是手工移到 `inject/src/aicoder/assist/lights/`，直接改那裡；Meteor 版改了效果時，這邊要手動跟著改
 - 模組本體兩個版本共用、完全不碰遊戲；要問遊戲的事都經過 `lights/Scene`，畫三角形是 `lights/Backend3D`，這兩個檔每個版本各一份（`src/` 與 `src-1.8.9/`）。新增光效模組：寫在 `src/.../lights/`，加進 `Lights.modules()`
 - 其他四個版本沒有：`port_version.py` 開頭刪掉 `lights/` 和 `// lights>`…`// <lights` 夾住的段落。在 `Hooks`／`Agent`／`Client` 加光效相關的程式要放在這對記號裡
 - 掛鉤、畫法、和 Meteor 版的差異（沒有改霧色、1.8.9 沒有改天空與 Totem Soul、Totem Soul 是方塊人形）、踩到的坑（1.8.9 要用 `GlStateManager.setActiveTexture`）與實測範圍都在 `inject/README.md` 的「光污染模組」一節

@@ -1,6 +1,7 @@
 package aicoder.assist.lights;
 
 import aicoder.assist.Client;
+import aicoder.assist.Names;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.ActiveRenderInfo;
@@ -40,6 +41,7 @@ public final class Scene {
     public static final float[] right = new float[3], up = new float[3];
     private static final FloatBuffer matrix = BufferUtils.createFloatBuffer(16);
     private static int cloudsBefore = -1;
+    private static java.lang.reflect.Field minePos, mineProgress, mineOthers;
 
     public static boolean ready() {
         return mc.thePlayer != null && mc.theWorld != null;
@@ -125,6 +127,70 @@ public final class Scene {
         if (!ready() || hit == null || !(hit.entityHit instanceof EntityLivingBase)) return null;
         Entity target = hit.entityHit;
         return new double[]{target.posX, target.posY, target.posZ, target.height, target instanceof EntityPlayer ? 1 : 0};
+    }
+
+    /**
+     * The block under the crosshair and the cell against the face looked at, as {x, y, z, x, y, z}, or
+     * null when the crosshair is not on a block.
+     */
+    public static int[] aim() {
+        MovingObjectPosition hit = mc.objectMouseOver;
+        if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK || hit.getBlockPos() == null) return null;
+        BlockPos at = hit.getBlockPos(), next = at.offset(hit.sideHit);
+        return new int[]{at.getX(), at.getY(), at.getZ(), next.getX(), next.getY(), next.getZ()};
+    }
+
+    /** From the game's right click on a block, before it acts. */
+    public static void clickedBlock(Object pos, Object side) {
+        BlockPos at = (BlockPos) pos, next = at.offset((net.minecraft.util.EnumFacing) side);
+        PlaceShrink.clicked(new int[]{at.getX(), at.getY(), at.getZ(), next.getX(), next.getY(), next.getZ()});
+    }
+
+    /** What is in a cell: 0 nothing, 1 only a liquid, 2 a block. */
+    public static int kind(int x, int y, int z) {
+        net.minecraft.block.material.Material material = mc.theWorld.getBlockState(new BlockPos(x, y, z)).getBlock().getMaterial();
+        return material == net.minecraft.block.material.Material.air ? 0 : material.isLiquid() ? 1 : 2;
+    }
+
+    /** Whether the attack key itself is held. */
+    public static boolean attackDown() {
+        return mc.gameSettings.keyBindAttack.isKeyDown();
+    }
+
+    /** The block the player is mining as {x, y, z, progress 0..1}, or null. */
+    public static double[] mining() {
+        try {
+            if (mc.playerController == null || !mc.playerController.getIsHittingBlock()) return null;
+            if (minePos == null) {
+                minePos = net.minecraft.client.multiplayer.PlayerControllerMP.class.getDeclaredField(Names.shared().get("PlayerControllerMP.currentBlock"));
+                mineProgress = net.minecraft.client.multiplayer.PlayerControllerMP.class.getDeclaredField(Names.shared().get("PlayerControllerMP.curBlockDamageMP"));
+                minePos.setAccessible(true);
+                mineProgress.setAccessible(true);
+            }
+            BlockPos pos = (BlockPos) minePos.get(mc.playerController);
+            return new double[]{pos.getX(), pos.getY(), pos.getZ(), mineProgress.getFloat(mc.playerController)};
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Blocks other players are mining, as far as the server has said: {miner's entity number, x, y, z, stage 0..9} each. */
+    @SuppressWarnings("unchecked")
+    public static void othersMining(java.util.List<int[]> out) {
+        try {
+            if (mineOthers == null) {
+                mineOthers = net.minecraft.client.renderer.RenderGlobal.class.getDeclaredField(Names.shared().get("RenderGlobal.damagedBlocks"));
+                mineOthers.setAccessible(true);
+            }
+            for (java.util.Map.Entry<Integer, net.minecraft.client.renderer.DestroyBlockProgress> entry
+                : ((java.util.Map<Integer, net.minecraft.client.renderer.DestroyBlockProgress>) mineOthers.get(mc.renderGlobal)).entrySet()) {
+                if (entry.getKey() == mc.thePlayer.getEntityId()) continue;
+                BlockPos pos = entry.getValue().getPosition();
+                out.add(new int[]{entry.getKey(), pos.getX(), pos.getY(), pos.getZ(), entry.getValue().getPartialBlockDamage()});
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Switches the game's clouds off, remembering what they were set to; false puts that back. */

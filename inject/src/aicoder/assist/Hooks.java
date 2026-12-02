@@ -45,6 +45,9 @@ public final class Hooks {
 
     public static void useBlock(Object hand, Object hit) {
         try {
+            // lights>
+            aicoder.assist.lights.Scene.clickedBlock(hit);
+            // <lights
             USE_BLOCK.hand = (InteractionHand) hand;
             USE_BLOCK.result = (BlockHitResult) hit;
             Client.post(USE_BLOCK);
