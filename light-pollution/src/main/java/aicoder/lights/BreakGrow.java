@@ -3,6 +3,7 @@ package aicoder.lights;
 import meteordevelopment.meteorclient.events.entity.player.BreakBlockEvent;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.mixin.ClientPlayerInteractionManagerAccessor;
+import meteordevelopment.meteorclient.mixin.WorldRendererAccessor;
 import meteordevelopment.meteorclient.renderer.Renderer3D;
 import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.ColorSetting;
@@ -14,15 +15,20 @@ import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
+import net.minecraft.entity.player.BlockBreakingInfo;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The opposite of Place Shrink. While you mine a block, a filled cube grows out from its middle in step
  * with how far along you are; it reaches the size of the block at the moment the block breaks, and then
  * pops outwards and is gone. The game's own cracks can be hidden so the cube is the only sign of progress.
+ * Blocks that other players are mining get the same cube.
  */
 public class BreakGrow extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
@@ -73,6 +79,13 @@ public class BreakGrow extends Module {
         .build()
     );
 
+    private final Setting<Boolean> others = sgGeneral.add(new BoolSetting.Builder()
+        .name("others")
+        .description("Also for blocks that other players are mining, as far as the server tells you about them.")
+        .defaultValue(true)
+        .build()
+    );
+
     private final Setting<Boolean> throughWalls = sgGeneral.add(new BoolSetting.Builder()
         .name("through-walls")
         .description("Shows the cube through blocks. Off, it is hidden inside the block until it has grown past its faces.")
@@ -83,6 +96,15 @@ public class BreakGrow extends Module {
     private static final class Pop {
         double x, y, z, age;
     }
+
+    /** A block someone else is mining. The server only reports ten steps of progress, so the cube glides between them. */
+    private static final class Other {
+        BlockPos pos;
+        double shown;
+        boolean seen;
+    }
+
+    private final Map<Integer, Other> watched = new HashMap<>();
 
     private static BreakGrow instance;
 
@@ -105,6 +127,7 @@ public class BreakGrow extends Module {
     @Override
     public void onDeactivate() {
         pops.clear();
+        watched.clear();
         mining = null;
     }
 
@@ -142,6 +165,8 @@ public class BreakGrow extends Module {
             mining = null;
         }
 
+        others(r, event.frameTime);
+
         for (int i = pops.size() - 1; i >= 0; i--) {
             Pop p = pops.get(i);
             p.age += event.frameTime * pop.get();
@@ -150,6 +175,46 @@ public class BreakGrow extends Module {
                 continue;
             }
             cube(r, p.x, p.y, p.z, 0.502 * (1 + 0.22 * Glow.easeOut(p.age)), 1 - p.age * p.age);
+        }
+    }
+
+    /**
+     * Other players' mining. The game keeps what the server reports in a table, one entry per miner; an
+     * entry that goes away over a block that is now gone was a block that broke, and gets the same pop.
+     */
+    private void others(Renderer3D r, double frameTime) {
+        if (!others.get() || mc.world == null || mc.player == null) {
+            watched.clear();
+            return;
+        }
+        for (Other other : watched.values()) other.seen = false;
+
+        for (BlockBreakingInfo info : ((WorldRendererAccessor) mc.worldRenderer).meteor$getBlockBreakingInfos().values()) {
+            // Your own mining is in the table too; it is drawn above, from finer numbers
+            if (info.getActorId() == mc.player.getId()) continue;
+            Other other = watched.get(info.getActorId());
+            if (other == null || !other.pos.equals(info.getPos())) {
+                other = new Other();
+                other.pos = info.getPos().toImmutable();
+                watched.put(info.getActorId(), other);
+            }
+            other.seen = true;
+            double progress = Glow.clamp01((info.getStage() + 1) / 10.0);
+            other.shown += (progress - other.shown) * Math.min(1, frameTime * 6);
+            cube(r, other.pos.getX() + 0.5, other.pos.getY() + 0.5, other.pos.getZ() + 0.5, 0.502 * other.shown, 0.35 + 0.65 * other.shown);
+        }
+
+        for (Iterator<Other> it = watched.values().iterator(); it.hasNext(); ) {
+            Other other = it.next();
+            if (other.seen) continue;
+            if (mc.world.getBlockState(other.pos).isAir()) {
+                Pop p = new Pop();
+                p.x = other.pos.getX() + 0.5;
+                p.y = other.pos.getY() + 0.5;
+                p.z = other.pos.getZ() + 0.5;
+                pops.add(p);
+            }
+            it.remove();
         }
     }
 

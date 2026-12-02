@@ -269,7 +269,7 @@
 - Meteor addon，**只有 1.21.11，直接對著 Yarn 名稱手寫**（不是 `port.py` 產生的，沒有 26.3 版）。套件 `aicoder.lights`，mod id `aicoder-lights`，產出 `AiCoder光污染-1.21.11.jar`，模組在 Meteor 的 Lights 分類。九個模組都只畫東西。細節在 `light-pollution/README.md`
 - `JumpRing`（跳躍光圈，預設 `Blocks`：地面切成小方塊、波經過時各浮起一片薄板）、`MeteorOrbit`（環繞光點）、`HitWave`（打擊光圈）、`DragTrail`（物品欄拖曳尾巴）、`TotemSoul`（爆圖騰的魂魄）。共用繪圖在 `Glow.java`
 - 後來加的兩個環境模組：`SkyAurora`（天空極光，兩色，開著時用 `GameOptionsMixin` 讓 `getCloudRenderModeValue()` 回傳 OFF 來關雲）、`ColorHaze`（遠處的色霧＝鏡頭周圍五圈半透明圓筒牆，加上只在遠處出現的光點）。兩個都跟著鏡頭、距離取自 `getFarPlaneDistance()`；只在渲染距離 3 的測試環境看過。**使用者要的是「直接改變環境」而且白天也要有極光**：所以極光開著時 `Environment.java`＋`SkyRenderingMixin`／`FogRendererMixin` 把天空色、星星、霧色都換掉（`change-sky`、`change-fog`），不要改回只在上面疊一層
-- `PlaceShrink`（放方塊時方形箱子縮小）與 `BreakGrow`（挖方塊時箱子隨進度變大、破掉時彈開，並用 `BlockRenderManagerMixin` 蓋掉原版裂痕）
+- `PlaceShrink`（放方塊時方形箱子縮小）與 `BreakGrow`（挖方塊時箱子隨進度變大、破掉時彈開，並用 `BlockRenderManagerMixin` 蓋掉原版裂痕）。使用者要求：**挖掘要連別人的也顯示**（`others`，讀 Meteor 的 `WorldRendererAccessor.meteor$getBlockBreakingInfos()`，單人世界測不到）；**放置只顯示自己的**（`PlaceBlockEvent` 本來就只有自己放的才會發，不要改成偵測世界上所有新方塊）
 - 使用者指定過、不要改回去的：
   - 方塊光圈的方塊要**小**；放置／破壞的箱子**一律是方形**（照方塊真實形狀的版本被否決，「超過方塊沒關係」）（`block-size` 預設 0.25），大方塊看起來不圓；而且要從**腳下**開始
   - 環繞光點靜止時要**對稱**：所有光點在同一個圓上等距，不能各有各的軌道或速度（會擠在一起）

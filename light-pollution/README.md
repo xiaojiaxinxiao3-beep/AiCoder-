@@ -16,8 +16,8 @@ Meteor Client 的 addon，**Minecraft 1.21.11**。九個模組都只負責畫東
 | Totem Soul | 有玩家爆圖騰時，在原地留下一個和那一瞬間同樣姿勢的身形，內部填滿毛玻璃，往上飄並慢慢消散。只畫身體，不畫手上的物品、裝備和名牌 | 填色、邊線色、`opacity`、`duration`、`rise`、`motes`、`vanilla-particles`（關掉就不顯示原版的綠黃圖騰粒子）、`self`、`through-walls` |
 | Sky Aurora | 天空出現極光：長長的光幕掛在頭頂，下緣最亮、往上淡出，上面有會沿著光幕移動的直條射線，光幕本身也會慢慢擺動。開著時把原版的雲關掉，並且**直接改天空本身**：不論白天晚上，天空都變成兩個顏色的深色調、星星也留著，所以中午一樣看得到極光 | 兩個顏色、`curtains`（幾道）、`altitude`、`height`、`speed`、`hide-clouds`、`change-sky`、`sky-darkness`、`stars`、`intensity` |
 | Color Haze | 遠處罩上一層有顏色的光霧，霧裡有飄動的光點。光點只存在於遠處，走近就淡掉。遊戲本身的霧色也會改成兩色的混合（`change-fog`） | 兩個顏色、`change-fog`、`fog-brightness`、`start`（從多遠開始）、`haze`（霧的強度，0 只留光點）、`motes`（光點數量，0 只留霧）、`mote-size`、`intensity` |
-| Place Shrink | 自己放下方塊時，那一格出現一個填滿的方形箱子，往中心慢慢縮小到消失。一律是完整方塊大小的方形，放半磚、柵欄也一樣（超出方塊沒關係） | 填色、邊線色、`shrink-speed`、`edges`、`through-walls`、`intensity` |
-| Break Grow | 相反：挖方塊時，箱子從中心隨挖掘進度變大，長到方塊大小的那一刻就是方塊破掉的時候，接著向外彈開消失。預設把原版的裂痕蓋掉 | 填色、邊線色、`pop-speed`、`edges`、`hide-cracks`、`through-walls`、`intensity` |
+| Place Shrink | 自己放下方塊時（別人放的不會顯示），那一格出現一個填滿的方形箱子，往中心慢慢縮小到消失。一律是完整方塊大小的方形，放半磚、柵欄也一樣（超出方塊沒關係） | 填色、邊線色、`shrink-speed`、`edges`、`through-walls`、`intensity` |
+| Break Grow | 相反：挖方塊時，箱子從中心隨挖掘進度變大，長到方塊大小的那一刻就是方塊破掉的時候，接著向外彈開消失。預設把原版的裂痕蓋掉。別的玩家在挖的方塊也會顯示（`others`） | 填色、邊線色、`pop-speed`、`edges`、`hide-cracks`、`others`、`through-walls`、`intensity` |
 
 `intensity`（Totem Soul 是 `opacity`）就是顏色的濃厚程度：低是淡淡一層，高是實心而且飽和。
 
@@ -29,7 +29,7 @@ Meteor Client 的 addon，**Minecraft 1.21.11**。九個模組都只負責畫東
 - Sky Aurora：光幕是跟著鏡頭走的（像天空一樣，走不到它底下），距離由 `gameRenderer.getFarPlaneDistance()` 決定，所以渲染距離很小時極光也會比較近、比較矮。關雲用 `GameOptionsMixin`：`getCloudRenderModeValue()` 在模組開著時回傳 `OFF`，不改玩家存檔裡的設定
 - Color Haze：霧是鏡頭周圍五圈半透明的圓筒牆，一圈比一圈遠；越遠的東西要透過越多圈才看得到，所以顏色越濃。這幾圈牆是疊在遊戲的霧上面的，兩色的變化靠它；遊戲自己的霧色另外由 `change-fog` 改成兩色的平均。光點放在一個會在各方向重複的盒子裡（位置由編號算出，不用記狀態），所以走到哪裡周圍都有
 - 改環境本身的部分集中在 `Environment.java`，由三個 mixin 每幀來問：`SkyRenderingMixin`（`updateRenderState` 結尾改 `skyColor` 與 `starBrightness`）、`FogRendererMixin`（`getFogColor` 回傳時換掉；地平線和天空底色用的也是這個顏色，所以只開極光時霧色也要跟著變深，否則世界邊緣會留一圈淺色）、`GameOptionsMixin`（關雲）。光霧開著時霧色聽它的，否則聽極光的。Meteor 內建的 Ambience 模組改的是同樣的地方，兩邊同時開會互相蓋
-- Place Shrink／Break Grow：用 Meteor 的 `PlaceBlockEvent`／`BreakBlockEvent`，挖掘進度讀 Meteor 自己的 `ClientPlayerInteractionManagerAccessor`（每 tick 才更新一次，畫的時候做平滑）。裂痕由 `BlockRenderManagerMixin` 在 `renderDamage` 開頭取消（別的玩家挖出來的裂痕也一起不見）。兩個都預設 `through-walls`：箱子大部分時間在方塊裡面，有深度測試就看不到。**第一版照方塊的真實形狀畫，使用者說很奇怪，改成一律方形**
+- Place Shrink／Break Grow：用 Meteor 的 `PlaceBlockEvent`／`BreakBlockEvent`，挖掘進度讀 Meteor 自己的 `ClientPlayerInteractionManagerAccessor`（每 tick 才更新一次，畫的時候做平滑）。別人的挖掘讀 `WorldRendererAccessor.meteor$getBlockBreakingInfos()`（伺服器只給 0～9 十個階段，所以箱子是一階一階長、中間做平滑；項目消失而且那格變成空氣就當成破掉）。裂痕由 `BlockRenderManagerMixin` 在 `renderDamage` 開頭取消（別的玩家挖出來的裂痕也一起不見）。兩個都預設 `through-walls`：箱子大部分時間在方塊裡面，有深度測試就看不到。**第一版照方塊的真實形狀畫，使用者說很奇怪，改成一律方形**
 - Totem Soul 用的是 Meteor 自己的 `FakePlayerEntity`＋`WireframeEntityRenderer`（和內建的 Pop Chams 一樣）。姿勢另外複製：`pose`、蹲下、揮手進度，以及走路的步伐（`LimbAnimator` 沒有 setter，用兩次 `updateLimbs` 湊出同樣的速度與相位）。`WireframeEntityRenderer` 寫死用 `event.renderer`（穿牆），所以畫的時候暫時把它換成 `depthRenderer`
 - Drag Trail 是唯一需要 mixin 的：`HandledScreenMixin` 掛在 `renderCursorStack` 的開頭（有配方書的畫面——物品欄、工作台、熔爐——自己覆寫了 `render()`，不會經過 `HandledScreen.render`，但都會呼叫這個方法）。形狀是自己實作的 `SimpleGuiElementRenderState`，經 `DrawContextAccessor` 拿到 `GuiRenderState` 後加進去。**GUI 的管線會剔除反向的四邊形**，所以 `quad()` 會先算面積的正負再決定頂點順序
 
