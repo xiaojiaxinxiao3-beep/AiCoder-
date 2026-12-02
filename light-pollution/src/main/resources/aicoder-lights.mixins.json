@@ -3,6 +3,7 @@
   "package": "aicoder.lights.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BlockRenderManagerMixin",
     "DrawContextAccessor",
     "FogRendererMixin",
     "GameOptionsMixin",
