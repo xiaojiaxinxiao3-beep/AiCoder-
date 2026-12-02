@@ -29,6 +29,7 @@ if version == '1.21.11':
         ('GameRenderer', C + 'renderer.GameRenderer', 'getFov', [C + 'Camera', 'float', 'boolean']),
         ('LevelRenderer', C + 'renderer.LevelRenderer', 'addSkyPass', ['com.mojang.blaze3d.framegraph.FrameGraphBuilder', C + 'Camera', 'com.mojang.blaze3d.buffers.GpuBufferSlice']),
         ('AbstractContainerScreen', C + 'gui.screens.inventory.AbstractContainerScreen', 'renderCarriedItem', [C + 'gui.GuiGraphics', 'int', 'int']),
+        ('ParticleUtils', 'net.minecraft.util.ParticleUtils', 'spawnSmashAttackParticles', ['net.minecraft.world.level.LevelAccessor', 'net.minecraft.core.BlockPos', 'int']),
     ]
 
 out = {}

@@ -311,6 +311,7 @@
 
 ## 注入式客戶端的光污染模組（Lights 分類，只有 1.21.11 與 1.8.9）
 - 來源是 `light-pollution/` 的九個模組（1.8.9 沒有 Totem Soul）。注入端沒有放置／破壞事件：Place Shrink 在每一下右鍵點方塊的掛鉤裡記下那格與鄰格、之後回頭看有沒有變成方塊（每 tick 只看一次的第一版在 drag click 時會漏，不要改回去）；Break Grow 是每個 tick 比對準心那格；`hide-cracks` 沒有。這些模組**不是**由 `port_modules.py` 產生的，是手工移到 `inject/src/aicoder/assist/lights/`，直接改那裡；Meteor 版改了效果時，這邊要手動跟著改
+- 後來又補了 Hit Box（兩版都有）與 Mace Wave（只有 1.21.11）。Mace Wave 用了**第一個會取消原方法的掛鉤**：`Agent` 裡名稱以 `?` 開頭的掛鉤回傳 boolean，true 就讓原方法直接 return（只限回傳 void 的方法），已實測通過驗證。Hit Box 的 1.8.9 部分這個環境沒辦法編譯，只檢查過 port 規則
 - 模組本體兩個版本共用、完全不碰遊戲；要問遊戲的事都經過 `lights/Scene`，畫三角形是 `lights/Backend3D`，這兩個檔每個版本各一份（`src/` 與 `src-1.8.9/`）。新增光效模組：寫在 `src/.../lights/`，加進 `Lights.modules()`
 - 其他四個版本沒有：`port_version.py` 開頭刪掉 `lights/` 和 `// lights>`…`// <lights` 夾住的段落。在 `Hooks`／`Agent`／`Client` 加光效相關的程式要放在這對記號裡
 - 掛鉤、畫法、和 Meteor 版的差異（沒有改霧色、1.8.9 沒有改天空與 Totem Soul、Totem Soul 是方塊人形）、踩到的坑（1.8.9 要用 `GlStateManager.setActiveTexture`）與實測範圍都在 `inject/README.md` 的「光污染模組」一節

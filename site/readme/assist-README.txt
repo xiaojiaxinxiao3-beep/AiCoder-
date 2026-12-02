@@ -130,6 +130,10 @@ Lights (the fourth column in the menu): things that only draw, nothing that play
   Sky Aurora    Curtains of aurora in the sky, in two colors; hides the clouds and can turn the
                 sky itself a deep shade of the two colors, by day too.
   Color Haze    Colored mist at the far edge of the world, and drifting motes.
+  Hit Box       The hitbox of what you hit shows as frosted glass in two colors and fades away
+                (players only by default; it appears as the attack key goes down on a target).
+  Mace Wave     In place of the dust of a mace smash: a wide ring spreads along the ground from
+                under the target. No smash, no ring. The dust itself can be left out or kept.
   Place Shrink  A filled cube around each block you place shrinks into it and vanishes.
   Break Grow    A filled cube grows inside the block you are mining and pops when it breaks; also on
                 blocks other players are mining. The game's own cracks stay (they cannot be hidden here).

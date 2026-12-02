@@ -30,7 +30,7 @@ public final class Scene {
     }
 
     /** Whether this version can change the sky's own color, and whether it has totems. */
-    public static final boolean SKY = false, TOTEMS = false;
+    public static final boolean SKY = false, TOTEMS = false, MACE = false;
 
     private static final Minecraft mc = Client.mc.real();
     /** The camera, and the player's feet as drawn this frame. */
@@ -127,6 +127,30 @@ public final class Scene {
         if (!ready() || hit == null || !(hit.entityHit instanceof EntityLivingBase)) return null;
         Entity target = hit.entityHit;
         return new double[]{target.posX, target.posY, target.posZ, target.height, target instanceof EntityPlayer ? 1 : 0};
+    }
+
+    /** The living thing under the crosshair itself, to follow afterwards with {@link #box}; or null. */
+    public static Object targetEntity() {
+        MovingObjectPosition hit = mc.objectMouseOver;
+        if (!ready() || hit == null || !(hit.entityHit instanceof EntityLivingBase)) return null;
+        return hit.entityHit;
+    }
+
+    public static boolean isPlayer(Object entity) {
+        return entity instanceof EntityPlayer;
+    }
+
+    /** Writes {x, y, z, half width, height} of an entity from {@link #targetEntity} as it is between two ticks. False once it is gone. */
+    public static boolean box(Object entity, float tickDelta, double[] out) {
+        if (!(entity instanceof EntityLivingBase)) return false;
+        EntityLivingBase living = (EntityLivingBase) entity;
+        if (living.isDead || !living.isEntityAlive()) return false;
+        out[0] = living.lastTickPosX + (living.posX - living.lastTickPosX) * tickDelta;
+        out[1] = living.lastTickPosY + (living.posY - living.lastTickPosY) * tickDelta;
+        out[2] = living.lastTickPosZ + (living.posZ - living.lastTickPosZ) * tickDelta;
+        out[3] = living.width / 2;
+        out[4] = living.height;
+        return true;
     }
 
     /**

@@ -43,6 +43,8 @@ Lights (the fourth column in the menu): things that only draw, nothing that play
   Drag Trail    The item on your cursor in an inventory screen leaves a shooting-star tail.
   Sky Aurora    Curtains of aurora in the sky, in two colors; hides the clouds.
   Color Haze    Colored mist at the far edge of the world, and drifting motes.
+  Hit Box       The hitbox of what you hit shows as frosted glass in two colors and fades away
+                (players only by default; it appears as the attack key goes down on a target).
   Place Shrink  A filled cube around each block you place shrinks into it and vanishes.
   Break Grow    A filled cube grows inside the block you are mining and pops when it breaks; also on
                 blocks other players are mining. The game's own cracks stay (they cannot be hidden here).

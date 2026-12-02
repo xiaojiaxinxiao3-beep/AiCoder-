@@ -39,7 +39,7 @@ public final class Scene {
     }
 
     /** Whether this version can change the sky's own color, and whether it has totems. */
-    public static final boolean SKY = true, TOTEMS = true;
+    public static final boolean SKY = true, TOTEMS = true, MACE = true;
 
     private static final Minecraft mc = Client.mc;
     /** The camera, and the player's feet as drawn this frame. */
@@ -133,6 +133,34 @@ public final class Scene {
     public static double[] target() {
         if (!ready() || !(mc.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return null;
         return new double[]{target.getX(), target.getY(), target.getZ(), target.getBbHeight(), target instanceof Player ? 1 : 0};
+    }
+
+    /** The living thing under the crosshair itself, to follow afterwards with {@link #box}; or null. */
+    public static Object targetEntity() {
+        if (!ready() || !(mc.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return null;
+        return target;
+    }
+
+    public static boolean isPlayer(Object entity) {
+        return entity instanceof Player;
+    }
+
+    /** Writes {x, y, z, half width, height} of an entity from {@link #targetEntity} as it is between two ticks. False once it is gone. */
+    public static boolean box(Object entity, float tickDelta, double[] out) {
+        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isRemoved()) return false;
+        Vec3 at = living.getPosition(tickDelta);
+        out[0] = at.x;
+        out[1] = at.y;
+        out[2] = at.z;
+        out[3] = living.getBbWidth() / 2;
+        out[4] = living.getBbHeight();
+        return true;
+    }
+
+    /** The game is about to throw up the dust of a mace smash at this block. True to leave the dust out. */
+    public static boolean smash(Object level, Object pos) {
+        if (!(level instanceof net.minecraft.client.multiplayer.ClientLevel) || !(pos instanceof BlockPos at)) return false;
+        return MaceWave.smash(at.getX(), at.getY(), at.getZ());
     }
 
     /**

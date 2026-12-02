@@ -84,6 +84,7 @@ public final class Agent {
         patches.add(patch(names, "LevelRenderer.addSkyPass", "sky", "A0"));
         patches.add(patch(names, "ClientPacketListener.handleEntityEvent", "entityEvent", "A1"));
         patches.add(patch(names, "AbstractContainerScreen.renderCarriedItem", "carried", "A1"));
+        patches.add(patch(names, "ParticleUtils.spawnSmashAttackParticles", "?smash", "A0", "A1"));
         // <lights
 
         ClassFileTransformer transformer = new ClassFileTransformer() {
@@ -215,6 +216,18 @@ public final class Agent {
                 boolean isInt = argument.charAt(0) == 'I';
                 super.visitVarInsn(isInt ? Opcodes.ILOAD : Opcodes.ALOAD, Integer.parseInt(argument.substring(1)));
                 desc.append(isInt ? "I" : "Ljava/lang/Object;");
+            }
+            // A hook whose name starts with "?" answers true or false; true makes the game's method return
+            // at once, without doing its own work. Only for methods that return nothing.
+            if (patch.hook.startsWith("?")) {
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, "aicoder/assist/Hooks", patch.hook.substring(1), desc.append(")Z").toString(), false);
+                aicoder.assist.asm.Label carryOn = new aicoder.assist.asm.Label();
+                super.visitJumpInsn(Opcodes.IFEQ, carryOn);
+                super.visitInsn(Opcodes.RETURN);
+                super.visitLabel(carryOn);
+                // The verifier wants the state of the method spelled out at every jump target: here it is as at the start
+                super.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                return;
             }
             super.visitMethodInsn(Opcodes.INVOKESTATIC, "aicoder/assist/Hooks", patch.hook, desc.append(")V").toString(), false);
         }

@@ -232,6 +232,9 @@ FABRIC=1 V=1.21.4 ./test.sh --quickPlaySingleplayer "New World"
 - **1.8.9 的掛鉤**：`EffectRenderer.renderParticles` 的開頭（鏡頭已經架好，座標以視角實體的腳為原點，用 `Tessellator` 立即畫，畫完把狀態還原）、`Minecraft.clickMouse`（Hit Wave 用，`Events.DoAttackEvent`）、`GuiContainer.drawItemStack`（拖曳尾跡；畫面當時的平移從 model-view 矩陣讀回來抵銷）
   - **坑**：切換貼圖單元要用 `GlStateManager.setActiveTexture`。用 `OpenGlHelper.setActiveTexture` 的話 `GlStateManager` 不知道單元換了，之後的 `disableTexture2D()` 被它的快取吃掉，結果整批三角形套著粒子貼圖畫成透明（第一版完全沒畫面就是這個）
 - **和 Meteor 版不一樣的地方**：改不了遊戲自己的霧色（要改回傳值，掛鉤做不到），所以 Color Haze 沒有 `change-fog`；圖騰的原版粒子關不掉；Totem Soul 沒有 Meteor 的線框渲染器可用，改成六個方塊拼的人形（不是玩家當下的姿勢）；隱藏雲是直接改遊戲的雲選項、關閉模組時改回來。1.8.9 另外沒有改天空顏色（`Scene.SKY`）也沒有 Totem Soul（`Scene.TOTEMS`）
+- **Hit Box 與 Mace Wave**（後來從 `light-pollution/` 補過來的）：Hit Box 兩個版本都有，在攻擊鍵按下時用 `Scene.targetEntity()` 記住準心下的生物，之後每幀用 `Scene.box()` 問它的位置與大小（所以箱子會跟著對方動）；注入端不知道那一下有沒有真的打中。Mace Wave 只有 1.21.11（`Scene.MACE`），掛在 `ParticleUtils.spawnSmashAttackParticles` 的開頭
+  - **這個掛鉤會讓原方法直接返回**，是第一個這樣的：`Agent.Inserter` 裡名稱以 `?` 開頭的掛鉤回傳 boolean，true 就 `return`（只能用在回傳 void 的方法）。跳躍目標要有 stack map frame，這裡在方法最開頭所以是 `F_SAME`。實測通過驗證（之前「在 return 前插入」讓 `Gui.render` 驗證失敗是另一種寫法）。所以注入版的 Mace Wave 也能把碎屑拿掉；圖騰粒子、霧色、裂痕那幾個「做不到」是當時只有插入呼叫這一種掛鉤，現在其實可以用同樣的方式補
+  - 實測（Linux，原版 1.21.11）：打村民出現碰撞箱並淡出；從 5 格高走下去用重錘砸鐵巨人（血量 100 → 約 82，有重擊加成）出現光圈、沒有碎屑；注入時 10 個類別全部改寫成功，沒有 VerifyError。1.21.4 只確認編譯；1.8.9 這個環境沒有那一版的建置檔，只確認 `port_version.py` 的規則還對得上，**Hit Box 在 1.8.9 沒有編譯過**（`Scene.box()` 用的是 MCP 的 `lastTickPosX`、`width`、`height`、`isDead`、`isEntityAlive()`）
 - **其他版本**（1.21.4／1.21.8／1.21.9／1.21.10）沒有這些模組：`port_version.py` 開頭把 `lights/` 整個拿掉，並刪掉 `Hooks`／`Agent`／`Client` 裡用 `// lights>` 和 `// <lights` 夾住的段落
 - `tools/fabric_names.py`：intermediary 只在最先宣告的類別列出方法，覆寫的方法（`handleEntityEvent` 宣告在介面上）改用「同名同描述的唯一一個」來找
 - 實測（Linux）：1.21.11 原版七個模組都看到畫面（跳躍環、流星、對鐵巨人的打擊波紋、物品欄拖曳尾跡、自己的圖騰靈魂、極光＋天空變色、霧）；1.8.9 原版六個模組都看到畫面。沒測：兩版的 Fabric／OptiFine、Windows、1.8.9 隱藏雲在 OptiFine 下有沒有效、別的玩家的圖騰

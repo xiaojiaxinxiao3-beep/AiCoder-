@@ -166,5 +166,15 @@ public final class Hooks {
             t.printStackTrace();
         }
     }
+
+    /** The game is about to make the dust of a mace smash. True makes it skip the dust. */
+    public static boolean smash(Object level, Object pos) {
+        try {
+            return aicoder.assist.lights.Scene.smash(level, pos);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            return false;
+        }
+    }
     // <lights
 }

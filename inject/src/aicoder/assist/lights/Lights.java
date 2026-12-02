@@ -13,8 +13,12 @@ public final class Lights {
     private static long lastFrame;
 
     public static Module[] modules() {
-        return Scene.TOTEMS ? new Module[]{new JumpRing(), new MeteorOrbit(), new HitWave(), new DragTrail(), new TotemSoul(), new SkyAurora(), new ColorHaze(), new PlaceShrink(), new BreakGrow()}
-            : new Module[]{new JumpRing(), new MeteorOrbit(), new HitWave(), new DragTrail(), new SkyAurora(), new ColorHaze(), new PlaceShrink(), new BreakGrow()};
+        java.util.List<Module> list = new java.util.ArrayList<>(java.util.List.of(new JumpRing(), new MeteorOrbit(), new HitWave(), new HitBox(), new DragTrail()));
+        // Totems and maces are newer than the oldest game this runs in
+        if (Scene.TOTEMS) list.add(new TotemSoul());
+        if (Scene.MACE) list.add(new MaceWave());
+        list.addAll(java.util.List.of(new SkyAurora(), new ColorHaze(), new PlaceShrink(), new BreakGrow()));
+        return list.toArray(new Module[0]);
     }
 
     static <T extends Module> T get(Class<T> type) {
