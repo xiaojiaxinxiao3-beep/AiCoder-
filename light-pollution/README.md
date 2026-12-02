@@ -1,6 +1,6 @@
 # AiCoder 光污染（`light-pollution/`）
 
-Meteor Client 的 addon，**Minecraft 1.21.11**。十個模組都只負責畫東西，不改任何遊戲行為，也不送任何封包。
+Meteor Client 的 addon，**Minecraft 1.21.11**。十一個模組都只負責畫東西，不改任何遊戲行為，也不送任何封包。
 產出 `build/libs/AiCoder光污染-1.21.11.jar`，模組在 Meteor 的 **Lights** 分類。
 
 這個專案是直接對著 1.21.11（Yarn 名稱）寫的，**不是** `mc-1.21.11/port.py` 產生的，也沒有 26.3 版。
@@ -19,6 +19,7 @@ Meteor Client 的 addon，**Minecraft 1.21.11**。十個模組都只負責畫東
 | Place Shrink | 自己放下方塊時（別人放的不會顯示），那一格出現一個填滿的方形箱子，往中心慢慢縮小到消失。一律是完整方塊大小的方形，放半磚、柵欄也一樣（超出方塊沒關係） | 填色、邊線色、`shrink-speed`、`edges`、`through-walls`、`intensity` |
 | Break Grow | 相反：挖方塊時，箱子從中心隨挖掘進度變大，長到方塊大小的那一刻就是方塊破掉的時候，接著向外彈開消失。預設把原版的裂痕蓋掉。別的玩家在挖的方塊也會顯示（`others`） | 填色、邊線色、`pop-speed`、`edges`、`hide-cracks`、`others`、`through-walls`、`intensity` |
 | Hit Box | 打到玩家時，對方的碰撞箱以毛玻璃的樣子出現（腳邊一個顏色、往頭頂漸變成另一個），再慢慢淡掉。淡掉的過程中箱子跟著對方移動 | 兩個顏色、`fade-speed`、`edges`、`only-players`、`through-walls`、`intensity` |
+| Mace Wave | 用重錘打到東西時，從目標腳下沿著地面擴散一個大光圈（平行地面，後面跟著兩圈較淡的漣漪），範圍比 Hit Wave 大；並把原版重擊的方塊碎屑粒子去掉 | 兩個顏色、`radius`（預設 5.5，Hit Wave 是 2.2）、`thickness`、`duration`、`hide-particles`、`only-smash`、`only-players`、`intensity` |
 
 `intensity`（Totem Soul 是 `opacity`）就是顏色的濃厚程度：低是淡淡一層，高是實心而且飽和。
 
@@ -31,6 +32,7 @@ Meteor Client 的 addon，**Minecraft 1.21.11**。十個模組都只負責畫東
 - Color Haze：霧是鏡頭周圍五圈半透明的圓筒牆，一圈比一圈遠；越遠的東西要透過越多圈才看得到，所以顏色越濃。這幾圈牆是疊在遊戲的霧上面的，兩色的變化靠它；遊戲自己的霧色另外由 `change-fog` 改成兩色的平均。光點放在一個會在各方向重複的盒子裡（位置由編號算出，不用記狀態），所以走到哪裡周圍都有
 - 改環境本身的部分集中在 `Environment.java`，由三個 mixin 每幀來問：`SkyRenderingMixin`（`updateRenderState` 結尾改 `skyColor` 與 `starBrightness`）、`FogRendererMixin`（`getFogColor` 回傳時換掉；地平線和天空底色用的也是這個顏色，所以只開極光時霧色也要跟著變深，否則世界邊緣會留一圈淺色）、`GameOptionsMixin`（關雲）。光霧開著時霧色聽它的，否則聽極光的。Meteor 內建的 Ambience 模組改的是同樣的地方，兩邊同時開會互相蓋
 - Place Shrink／Break Grow：用 Meteor 的 `PlaceBlockEvent`／`BreakBlockEvent`，挖掘進度讀 Meteor 自己的 `ClientPlayerInteractionManagerAccessor`（每 tick 才更新一次，畫的時候做平滑）。別人的挖掘讀 `WorldRendererAccessor.meteor$getBlockBreakingInfos()`（伺服器只給 0～9 十個階段，所以箱子是一階一階長、中間做平滑；項目消失而且那格變成空氣就當成破掉）。裂痕由 `BlockRenderManagerMixin` 在 `renderDamage` 開頭取消（別的玩家挖出來的裂痕也一起不見）。兩個都預設 `through-walls`：箱子大部分時間在方塊裡面，有深度測試就看不到。**第一版照方塊的真實形狀畫，使用者說很奇怪，改成一律方形**
+- Mace Wave：`AttackEntityEvent` 時主手是重錘就出光圈。原版重擊的碎屑是伺服器回應這一下才送來的一串 `DUST_PILLAR` 粒子，所以命中後開 1.2 秒的窗口，用 Meteor 的 `ParticleEvent` 把這種粒子擋掉（窗口內別處來的同種粒子也會一起被擋）。Hit Wave 同時開著的話兩個光圈都會出現
 - Totem Soul 用的是 Meteor 自己的 `FakePlayerEntity`＋`WireframeEntityRenderer`（和內建的 Pop Chams 一樣）。姿勢另外複製：`pose`、蹲下、揮手進度，以及走路的步伐（`LimbAnimator` 沒有 setter，用兩次 `updateLimbs` 湊出同樣的速度與相位）。`WireframeEntityRenderer` 寫死用 `event.renderer`（穿牆），所以畫的時候暫時把它換成 `depthRenderer`
 - Drag Trail 是唯一需要 mixin 的：`HandledScreenMixin` 掛在 `renderCursorStack` 的開頭（有配方書的畫面——物品欄、工作台、熔爐——自己覆寫了 `render()`，不會經過 `HandledScreen.render`，但都會呼叫這個方法）。形狀是自己實作的 `SimpleGuiElementRenderState`，經 `DrawContextAccessor` 拿到 `GuiRenderState` 後加進去。**GUI 的管線會剔除反向的四邊形**，所以 `quad()` 會先算面積的正負再決定頂點順序
 
