@@ -8,7 +8,7 @@ import meteordevelopment.meteorclient.systems.modules.Modules;
 import net.minecraft.item.Items;
 import org.slf4j.Logger;
 
-/** Nine modules that change nothing about how the game plays: they only draw. */
+/** Ten modules that change nothing about how the game plays: they only draw. */
 public class LightsAddon extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
     public static final Category CATEGORY = new Category("Lights", Items.GLOWSTONE_DUST.getDefaultStack());
@@ -27,6 +27,7 @@ public class LightsAddon extends MeteorAddon {
         modules.add(new ColorHaze());
         modules.add(new PlaceShrink());
         modules.add(new BreakGrow());
+        modules.add(new HitBox());
     }
 
     @Override

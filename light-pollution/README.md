@@ -1,6 +1,6 @@
 # AiCoder 光污染（`light-pollution/`）
 
-Meteor Client 的 addon，**Minecraft 1.21.11**。九個模組都只負責畫東西，不改任何遊戲行為，也不送任何封包。
+Meteor Client 的 addon，**Minecraft 1.21.11**。十個模組都只負責畫東西，不改任何遊戲行為，也不送任何封包。
 產出 `build/libs/AiCoder光污染-1.21.11.jar`，模組在 Meteor 的 **Lights** 分類。
 
 這個專案是直接對著 1.21.11（Yarn 名稱）寫的，**不是** `mc-1.21.11/port.py` 產生的，也沒有 26.3 版。
@@ -18,6 +18,7 @@ Meteor Client 的 addon，**Minecraft 1.21.11**。九個模組都只負責畫東
 | Color Haze | 遠處罩上一層有顏色的光霧，霧裡有飄動的光點。光點只存在於遠處，走近就淡掉。遊戲本身的霧色也會改成兩色的混合（`change-fog`） | 兩個顏色、`change-fog`、`fog-brightness`、`start`（從多遠開始）、`haze`（霧的強度，0 只留光點）、`motes`（光點數量，0 只留霧）、`mote-size`、`intensity` |
 | Place Shrink | 自己放下方塊時（別人放的不會顯示），那一格出現一個填滿的方形箱子，往中心慢慢縮小到消失。一律是完整方塊大小的方形，放半磚、柵欄也一樣（超出方塊沒關係） | 填色、邊線色、`shrink-speed`、`edges`、`through-walls`、`intensity` |
 | Break Grow | 相反：挖方塊時，箱子從中心隨挖掘進度變大，長到方塊大小的那一刻就是方塊破掉的時候，接著向外彈開消失。預設把原版的裂痕蓋掉。別的玩家在挖的方塊也會顯示（`others`） | 填色、邊線色、`pop-speed`、`edges`、`hide-cracks`、`others`、`through-walls`、`intensity` |
+| Hit Box | 打到玩家時，對方的碰撞箱以毛玻璃的樣子出現（腳邊一個顏色、往頭頂漸變成另一個），再慢慢淡掉。淡掉的過程中箱子跟著對方移動 | 兩個顏色、`fade-speed`、`edges`、`only-players`、`through-walls`、`intensity` |
 
 `intensity`（Totem Soul 是 `opacity`）就是顏色的濃厚程度：低是淡淡一層，高是實心而且飽和。
 
