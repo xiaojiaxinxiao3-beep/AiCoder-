@@ -130,6 +130,9 @@ Lights (the fourth column in the menu): things that only draw, nothing that play
   Sky Aurora    Curtains of aurora in the sky, in two colors; hides the clouds and can turn the
                 sky itself a deep shade of the two colors, by day too.
   Color Haze    Colored mist at the far edge of the world, and drifting motes.
+  Place Shrink  A filled cube around each block you place shrinks into it and vanishes.
+  Break Grow    A filled cube grows inside the block you are mining and pops when it breaks; also on
+                blocks other players are mining. The game's own cracks stay (they cannot be hidden here).
   There is no color picker: each color is three sliders (red, green, blue).
   Compared with the Meteor addon these come from: the game's own fog color is not changed, and the
   game's own totem particles cannot be hidden.

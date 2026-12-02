@@ -34,5 +34,9 @@ method('EffectRenderer', C + 'particle/EffectRenderer', 'renderParticles')
 method('GuiContainer', C + 'gui/inventory/GuiContainer', 'drawItemStack')
 for name in ('timer', 'launchedVersion'):
     out['Minecraft.' + name] = fields[classes[C + 'Minecraft'], name]
+# Break Grow: how far along the player's own mining is, and what the server has said of others'
+for name in ('currentBlock', 'curBlockDamageMP'):
+    out['PlayerControllerMP.' + name] = fields[classes[C + 'multiplayer/PlayerControllerMP'], name]
+out['RenderGlobal.damagedBlocks'] = fields[classes[C + 'renderer/RenderGlobal'], 'damagedBlocks']
 with open(sys.argv[2], 'w') as f:
     f.write(''.join('%s=%s\n' % kv for kv in sorted(out.items())))

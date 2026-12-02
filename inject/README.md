@@ -219,7 +219,7 @@ FABRIC=1 V=1.21.4 ./test.sh --quickPlaySingleplayer "New World"
 - 實測（Linux 單人世界，原版 1.21.11 與 1.21.4，兩種外觀）：用拿圖騰的村民、馴服的狼和自己觸發；圖騰計數、死因、滑入、堆疊、倒數線、蓋在死亡畫面上都看過截圖。**沒測**：其他真人玩家（單人世界做不到，走的是同一條路徑）、多人伺服器、Fabric、1.21.8～1.21.10（這個環境沒有那幾版的檔案，只確認 `port_version.py` 的規則都還對得上）、提示音（這個環境沒有聲音輸出，只確認沒有錯誤）
 
 ## 光污染模組（Lights 分類，只有 1.21.11 與 1.8.9）
-來源是 repo 裡的 Meteor addon `light-pollution/`（1.21.11、Yarn 命名）。移過來的是使用者給的那份 zip 裡的七個模組（當時 addon 還沒有 Place Shrink 與 Break Grow，這兩個沒有移：它們要改方塊的繪製，不是在方法開頭插一行呼叫做得到的），都只畫東西：Jump Ring、Meteor Orbit、Hit Wave、Drag Trail、Totem Soul、Sky Aurora、Color Haze。
+來源是 repo 裡的 Meteor addon `light-pollution/`（1.21.11、Yarn 命名）。九個模組都移過來了（Place Shrink 與 Break Grow 是使用者說「另一個工作階段的是更新版，也加上去」之後補的），都只畫東西：Jump Ring、Meteor Orbit、Hit Wave、Drag Trail、Totem Soul、Sky Aurora、Color Haze。
 
 - **模組本體是兩個版本共用的**：`src/aicoder/assist/lights/` 裡的模組、`Glow`、`MeshBuilder`、`Renderer3D`、`DrawEvent`、`Lights` 完全不碰遊戲。要問遊戲的事都經過 `Scene`（玩家位置、鏡頭、準心下的生物、方塊有沒有碰撞箱、雲、滑鼠、畫 GUI 色塊），實際畫三角形的是 `Backend3D`；這兩個檔每個版本各一份（1.21.11 在 `src/`，1.8.9 在 `src-1.8.9/`）
 - **顏色設定**：`api/ColorSetting` 在設定清單裡是紅、綠、藍三個整數設定（`SettingGroup.add` 放進去的是那三個），選單沒有調色盤；透明度固定用預設值
@@ -235,3 +235,6 @@ FABRIC=1 V=1.21.4 ./test.sh --quickPlaySingleplayer "New World"
 - **其他版本**（1.21.4／1.21.8／1.21.9／1.21.10）沒有這些模組：`port_version.py` 開頭把 `lights/` 整個拿掉，並刪掉 `Hooks`／`Agent`／`Client` 裡用 `// lights>` 和 `// <lights` 夾住的段落
 - `tools/fabric_names.py`：intermediary 只在最先宣告的類別列出方法，覆寫的方法（`handleEntityEvent` 宣告在介面上）改用「同名同描述的唯一一個」來找
 - 實測（Linux）：1.21.11 原版七個模組都看到畫面（跳躍環、流星、對鐵巨人的打擊波紋、物品欄拖曳尾跡、自己的圖騰靈魂、極光＋天空變色、霧）；1.8.9 原版六個模組都看到畫面。沒測：兩版的 Fabric／OptiFine、Windows、1.8.9 隱藏雲在 OptiFine 下有沒有效、別的玩家的圖騰
+- **Place Shrink 與 Break Grow**：注入端沒有「放了方塊／方塊破了」的事件，改成用看的。兩個模組每個 tick 記下準心指的那格（`Scene.aim()`，含貼著那一面的鄰格）和當時的內容（`Scene.kind()`：0 空、1 液體、2 方塊），下一個 tick 再看一次：鄰格從空變成方塊、或原本不能站的那格變成實心＝放了；準心那格不見了而且攻擊鍵按著、或正在挖的那格不見了＝破了。挖掘進度用反射讀（1.21.11：`MultiPlayerGameMode.destroyBlockPos`／`destroyProgress`，別人的是 `LevelRenderer.destroyingBlocks`；1.8.9：`PlayerControllerMP.currentBlock`／`curBlockDamageMP`、`RenderGlobal.damagedBlocks`），名稱在兩個 `gen_names`。`hide-cracks` 沒有：要取消原版畫裂痕，掛鉤做不到。別的東西剛好在準心那格出現方塊（例如別人放的）也會被當成放置
+- 這兩個模組的實測（Linux 原版，兩個版本）：放方塊有縮小的方塊、挖方塊有跟著進度長大的方塊、破掉後彈開。沒測：別的玩家挖的方塊、創造模式
+- **測試陷阱（1.8.9）**：Xvfb 下遊戲視窗沒有輸入焦點時，按住左鍵不會開始挖（單擊攻擊照樣有效），看起來像模組壞了。先 `xdotool windowfocus $(xdotool search --name "Minecraft 1.8.9")` 再按兩次 Esc

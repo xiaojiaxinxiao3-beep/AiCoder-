@@ -36,6 +36,12 @@ for key, owner, name, args in TARGETS:
     out[key] = m.cls(owner).replace('.', '/')
     out['%s.%s' % (key, name)], out['%s.%s.desc' % (key, name)] = m.method(owner, name, args)
 
+if version == '1.21.11':
+    # Break Grow: how far along the player's own mining is, and what the server has said of others'
+    for name in ('destroyBlockPos', 'destroyProgress'):
+        out['MultiPlayerGameMode.' + name] = m.field(C + 'multiplayer.MultiPlayerGameMode', name)[0]
+    out['LevelRenderer.destroyingBlocks'] = m.field(C + 'renderer.LevelRenderer', 'destroyingBlocks')[0]
+
 # Fields read by reflection because the game keeps them private
 if version != '1.21.4':
     out['GuiGraphics'] = m.cls(C + 'gui.GuiGraphics').replace('.', '/')
