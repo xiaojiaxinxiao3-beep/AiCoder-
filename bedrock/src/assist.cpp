@@ -66,6 +66,19 @@ static std::vector<Module> g_modules = {
     {L"Wind Jump", L"wind_jump", L"Movement", L"One press: look down, jump, wind charge at your feet.",
         {{L"Wind Slot", L"wind_slot", 4, 1, 9, 1, L""}, {L"Return Slot", L"return_slot", 1, 1, 9, 1, L""}, {L"Throw Delay", L"throw_delay", 0, 0, 400, 5, L"ms"},
          {L"Look Back", L"look_back", 0, 0, 3000, 20, L"px"}, {L"Step Delay", L"step_delay", 50, 0, 300, 5, L"ms"}}, true},
+    // Lights: drawn over the screen by lights.h, from keyboard and mouse input only. Colours are hues (0 red, 120 green, 180 cyan, 240 blue, 300 pink).
+    {L"Jump Ring", L"jump_ring", L"Lights", L"A ring spreads low on the screen when you press jump.",
+        {{L"Color 1", L"color_1", 170, 0, 360, 5, L"\u00b0"}, {L"Color 2", L"color_2", 280, 0, 360, 5, L"\u00b0"}, {L"Intensity", L"intensity", 80, 10, 100, 5, L"%"},
+         {L"Radius", L"radius", 45, 10, 90, 1, L"%"}, {L"Duration", L"duration", 700, 200, 2000, 50, L"ms"}}},
+    {L"Meteor Orbit", L"meteor_orbit", L"Lights", L"Lights circle your view and swing behind when you turn fast.",
+        {{L"Lights", L"lights", 3, 1, 8, 1, L""}, {L"Head Color", L"head_color", 180, 0, 360, 5, L"\u00b0"}, {L"Tail Color", L"tail_color", 300, 0, 360, 5, L"\u00b0"},
+         {L"Intensity", L"intensity", 80, 10, 100, 5, L"%"}, {L"Speed", L"speed", 100, 10, 300, 10, L"%"}, {L"Size", L"size", 9, 3, 24, 1, L"px"}, {L"Lag", L"lag", 100, 0, 300, 10, L"%"}}},
+    {L"Hit Wave", L"hit_wave", L"Lights", L"A wave at the crosshair on each left click. It cannot tell a hit from a miss.",
+        {{L"Color 1", L"color_1", 185, 0, 360, 5, L"\u00b0"}, {L"Color 2", L"color_2", 320, 0, 360, 5, L"\u00b0"}, {L"Intensity", L"intensity", 85, 10, 100, 5, L"%"},
+         {L"Radius", L"radius", 22, 5, 60, 1, L"%"}, {L"Duration", L"duration", 450, 150, 1500, 50, L"ms"}}},
+    {L"Drag Trail", L"drag_trail", L"Lights", L"A tail follows the cursor in the inventory and other menus.",
+        {{L"Color 1", L"color_1", 175, 0, 360, 5, L"\u00b0"}, {L"Color 2", L"color_2", 290, 0, 360, 5, L"\u00b0"}, {L"Intensity", L"intensity", 85, 10, 100, 5, L"%"},
+         {L"Length", L"length", 350, 100, 1200, 50, L"ms"}, {L"Width", L"width", 10, 3, 30, 1, L"px"}, {L"Only While Held", L"only_held", 0, 0, 1, 1, L""}}},
 };
 enum { LEFT, RIGHT, CRYSTAL, ANCHOR, MACE, SPEAR, WIND, LAUNCH, DIVE, WJUMP };
 
@@ -73,6 +86,7 @@ enum { LEFT, RIGHT, CRYSTAL, ANCHOR, MACE, SPEAR, WIND, LAUNCH, DIVE, WJUMP };
 
 static HMODULE g_self;
 static HWND g_game, g_overlay;
+namespace lights { extern HWND window; extern volatile LONG leftClicks, moveX, moveY; }
 static volatile bool g_running = true, g_menu = false;
 static volatile bool g_physLeft = false, g_physRight = false;
 static volatile LONG g_rightPresses = 0, g_leftRequests = 0;
@@ -157,6 +171,7 @@ static void mouse(DWORD flags) {
 static void click(bool right) {
     DWORD down = right ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN, up = right ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP;
     bool held = right ? g_physRight : (g_physLeft && !g_swallowedDown);
+    if (!right) InterlockedIncrement(&lights::leftClicks);
     if (held) { mouse(up); mouse(down); }
     else { mouse(down); mouse(up); }
 }
@@ -176,8 +191,14 @@ static LRESULT CALLBACK mouseProc(int code, WPARAM wp, LPARAM lp) {
         auto* info = (MSLLHOOKSTRUCT*) lp;
         if (!(info->flags & LLMHF_INJECTED)) {
             switch (wp) {
+                case WM_MOUSEMOVE: {
+                    // How far the mouse turned, for Meteor Orbit. In the world the game keeps the cursor in place, so the step is "new minus current".
+                    POINT at; if (GetCursorPos(&at)) { InterlockedExchangeAdd(&lights::moveX, info->pt.x - at.x); InterlockedExchangeAdd(&lights::moveY, info->pt.y - at.y); }
+                    break;
+                }
                 case WM_LBUTTONDOWN:
                     g_physLeft = true; g_leftSince = nowMs();
+                    if (!g_swallowLeft) InterlockedIncrement(&lights::leftClicks);
                     // Mace Swap: this press is replaced by "slot key, click, slot key", so the game must not get it first.
                     if (g_swallowLeft) { g_swallowedDown = true; InterlockedIncrement(&g_leftRequests); return 1; }
                     break;
@@ -487,6 +508,13 @@ static void bead(Graphics& g, float cx, float cy, bool on) {
     }
 }
 
+/** The colour a hue setting stands for (same formula as lights.h). */
+static Color hueColor(double degrees) {
+    double h = fmod(fmod(degrees, 360) + 360, 360) / 60, c = .78, x = c * (1 - fabs(fmod(h, 2) - 1)), m = 1 - c, r = 0, gr = 0, b = 0;
+    switch ((int) h) { case 0: r = c; gr = x; break; case 1: r = x; gr = c; break; case 2: gr = c; b = x; break; case 3: gr = x; b = c; break; case 4: r = x; b = c; break; default: r = c; b = x; }
+    return rgba((int) ((r + m) * 255), (int) ((gr + m) * 255), (int) ((b + m) * 255));
+}
+
 static bool hovered(RectF r) { return r.Contains(g_mouse); }
 
 static void hit(RectF r, std::function<void(int)> click, std::function<void(float)> drag = nullptr) {
@@ -538,7 +566,9 @@ static void settings(Graphics& g, Module& m, RectF area) {
         Setting* ps = &s;
         text(g, s.name, x, y + 5, 14, TEXT);
         std::wstring value = number(s);
-        text(g, value, x + w - textWidth(g, value, 14, true), y + 5, 14, GREEN, true);
+        bool isHue = s.unit[0] == 0x00b0;
+        text(g, value, x + w - textWidth(g, value, 14, true) - (isHue ? 22 : 0), y + 5, 14, GREEN, true);
+        if (isHue) { SolidBrush swatch(hueColor(s.value)); g.FillEllipse(&swatch, x + w - 16, y + 6, 16.f, 16.f); }
         float sx = x + w * .36f, sw = w * .42f, f = (float) ((s.value - s.min) / (s.max - s.min));
         fillRound(g, RectF(sx, y + 12, sw, 4), 2, rgba(226, 244, 255, 46));
         { GraphicsPath p; rounded(p, RectF(sx, y + 12, std::max(4.f, sw * f), 4), 2);
@@ -611,7 +641,7 @@ static void render(Graphics& g, float w, float h) {
         return;
     }
     if (g_layout == 0) {
-        float cw = 270, gap = 18, x = 34, y = 84;
+        float gap = 18, x = 34, y = 84, cw = std::min(270.f, (w - 68 - gap * (cats.size() - 1)) / std::max<size_t>(1, cats.size()));
         const wchar_t* hint = nullptr; RectF hintAt;
         for (size_t i = 0; i < cats.size(); i++) {
             int count = 0; for (auto& m : g_modules) if (!wcscmp(m.category, cats[i])) count++;
@@ -764,7 +794,7 @@ struct FindData { HWND best; LONG area; };
 
 static BOOL CALLBACK findWindow(HWND hwnd, LPARAM lp) {
     DWORD pid; GetWindowThreadProcessId(hwnd, &pid);
-    if (pid != GetCurrentProcessId() || hwnd == g_overlay || !IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER)) return TRUE;
+    if (pid != GetCurrentProcessId() || hwnd == g_overlay || hwnd == lights::window || !IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER)) return TRUE;
     RECT r; GetClientRect(hwnd, &r);
     auto* data = (FindData*) lp;
     LONG area = r.right * r.bottom;
@@ -810,6 +840,8 @@ static void present(const RECT& r, bool toastOnly) {
     ReleaseDC(nullptr, screen);
 }
 
+#include "lights.h"
+
 static void loadFont() {
     g_fonts = new PrivateFontCollection();
     HRSRC resource = FindResourceW(g_self, MAKEINTRESOURCEW(101), MAKEINTRESOURCEW(10));
@@ -837,6 +869,7 @@ static DWORD WINAPI uiThread(LPVOID) {
 
     HANDLE hook = CreateThread(nullptr, 0, hookThread, nullptr, 0, &g_hookThread);
     HANDLE macro = CreateThread(nullptr, 0, macroThread, nullptr, 0, nullptr);
+    HANDLE glow = CreateThread(nullptr, 0, lights::thread, nullptr, 0, nullptr);
 
     g_toastUntil = nowMs() + 6000;
     bool shiftWasDown = false, toastShown = false;
@@ -876,8 +909,8 @@ static DWORD WINAPI uiThread(LPVOID) {
     }
     saveConfig();
     PostThreadMessageW(g_hookThread, WM_QUIT, 0, 0);
-    WaitForSingleObject(hook, 2000); WaitForSingleObject(macro, 2000);
-    CloseHandle(hook); CloseHandle(macro);
+    WaitForSingleObject(hook, 2000); WaitForSingleObject(macro, 2000); WaitForSingleObject(glow, 2000);
+    CloseHandle(hook); CloseHandle(macro); CloseHandle(glow);
     DestroyWindow(g_overlay);
     UnregisterClassW(wc.lpszClassName, g_self);
     if (g_game) SetForegroundWindow(g_game);
