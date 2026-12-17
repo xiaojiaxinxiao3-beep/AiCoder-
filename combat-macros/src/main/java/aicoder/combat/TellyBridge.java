@@ -1326,6 +1326,16 @@ public class TellyBridge extends HintModule {
                 if (c <= floor(p) + 2 && cell(c, rWalk - 1)) replayTop(c, rWalk - 1, want);
                 return;
             }
+            // Once past the end of the row below, that row gets one block more: in the side view of such
+            // a bridge every row runs three blocks on under the row above it
+            if (rLower < 2 && k >= 6) {
+                int low = lastCell(rWalk - 1);
+                if (low != Integer.MIN_VALUE && low >= e - 2 && low <= e + 1 && p > low + 1 + 0.01 && !inside(low + 1, rWalk - 1)
+                    && replaceable(cellX(low + 1), rWalk - 1, cellZ(low + 1)) && replayClick(low, rWalk - 1, false, want)) {
+                    rLower++;
+                    return;
+                }
+            }
             // Then on from its end, a block a tick, as late as still puts one under you
             double[] land = replayLanding(rWalk + 1);
             if (land == null) return;
@@ -1352,13 +1362,6 @@ public class TellyBridge extends HintModule {
         }
         int e = lastCell(rWalk);
         if (e != Integer.MIN_VALUE && e < target + 1 && replayExtend(rWalk, want)) return;
-        // In the recording the block you come down on is not the highest: one more goes on top of the
-        // block behind first (frame 113), and only then the block for your feet, a level lower and in
-        // front of it (frame 114)
-        if (!rHigher && rBehind >= 1 && mc.player.getY() >= up + 1 && replayTop(rCell - 1, up, want)) {
-            rHigher = true;
-            return;
-        }
         for (int c = rCell + 1; c <= target; c++) {
             if (replayTop(c, rWalk, want)) return;
         }
@@ -1366,14 +1369,15 @@ public class TellyBridge extends HintModule {
 
     /** The cell the jump up left from, and how many blocks have gone on top behind it. */
     private int rCell, rBehind;
-    private boolean rHigher;
+    /** How many blocks this round has added to the row below. */
+    private int rLower;
 
     private void replayJump(int stage, int level) {
         rStage = stage;
         rWalk = level;
         rCell = floor(alongNow());
         rBehind = 0;
-        rHigher = false;
+        if (stage == 1) rLower = 0;
         rT = 0;
         jumps++;
         mc.options.keyJump.setDown(true);
