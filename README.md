@@ -148,6 +148,46 @@ cd elytra-cruise
 
 ---
 
+# AiCoder 鞘翅巡航獨立版（`cruise-mod/`）
+
+和上面的鞘翅巡航是同一套飛行方式，但**不需要 Meteor Client，也不需要 Fabric API**，只裝 Fabric Loader 就能用；另外多了**掃圖**功能。
+有 Minecraft **26.3、26.2、1.21.11** 三個版本，產出 `AiCoder鞘翅巡航獨立版-<版本>.jar`。
+
+```
+cd cruise-mod/mc-26.3      # 或 mc-26.2、mc-1.21.11
+./gradlew build            # 系統語系要是 UTF-8，產物在 build/libs/
+```
+
+全部用聊天欄的 `/cruise` 指令操作（指令只在自己的客戶端處理，不會送到伺服器），設定存在 `config/aicoder-cruise.json`。
+
+| 指令 | 作用 |
+|---|---|
+| `/cruise` | 開啟或關閉（也可用 `on`、`off`） |
+| `/cruise status` | 目前狀態 |
+| `/cruise dir locked｜free｜<角度>｜north｜south｜east｜west` | 飛行方向 |
+| `/cruise height <最低Y> <最高Y>` | 高度範圍，預設 320～360 |
+| `/cruise set [名稱 值]` | 其他設定；不加參數會列出全部 |
+| `/cruise help` | 指令列表 |
+
+## 掃圖（搭配 Xaero 的小地圖／世界地圖）
+
+圈一個矩形區域，它會在上空來回飛過整個區域，Xaero 的世界地圖就會把飛過的地方記錄下來。
+
+| 指令 | 作用 |
+|---|---|
+| `/cruise scan area <x1> <z1> <x2> <z2>` | 用兩個對角的座標圈出區域，並**立刻開始掃** |
+| `/cruise scan pos1`、`/cruise scan pos2` | 把目前站的位置設為區域的一角（後面也可以接 `x z`），設完用 `scan start` 開始 |
+| `/cruise scan gap <區塊數>` | 每一趟來回之間的間隔，預設 8 區塊。**間隔越大，兩趟中間沒被掃到的地方越多** |
+| `/cruise scan start｜stop｜resume｜status` | 開始、停止、接著上次的進度掃、看進度 |
+| `/cruise scan after hold｜stop` | 掃完後在終點上空繞圈等待（預設），或直接關閉 |
+
+- 每一趟能看到的寬度是「視距 × 2」區塊，所以間隔設成不超過視距的兩倍就不會漏；設更大會比較快，但中間會留下沒掃到的帶。開始時聊天欄會提醒
+- 沿著區域較長的那一邊來回飛，從離你最近的角落開始；進度會存檔，遊戲重開後 `/cruise scan resume` 可以接著掃
+- 實測（三個版本都飛過）：800×400 格、間隔 6 區塊共 5 趟，全程 0 發煙火，高度維持在 Y 320 以上
+- 鞘翅每飛 1 秒掉 1 點耐久，沒附魔的鞘翅大約只能飛 7 分鐘；掃大範圍請用有「耐久」附魔的鞘翅。耐久低於 `minElytraDurability`（預設 10）會自動停止
+
+---
+
 # 壁紙（液態玻璃、液態玻璃直立式）
 
 兩個液態玻璃 addon 的面板裡可以顯示一張圖片：圖片以「鋪滿整個畫面」的方式排版，但只有面板內看得到，

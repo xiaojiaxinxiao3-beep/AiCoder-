@@ -45,6 +45,12 @@ jobs:
         working-directory: elytra-cruise
         run: ./gradlew build
 
+      - name: Build the standalone cruise mod
+        run: |
+          for version in 26.3 26.2 1.21.11; do
+            (cd "cruise-mod/mc-$version" && ./gradlew build)
+          done
+
       - name: Build the Minecraft 1.21.11 ports
         run: |
           for project in cyber earth-science liquid-glass columns glass-columns; do

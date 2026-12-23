@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "aicoder.cruisemod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientPacketListenerMixin",
+    "MinecraftMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

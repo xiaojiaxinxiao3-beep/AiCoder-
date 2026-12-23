@@ -201,6 +201,22 @@
   只有 `.toggle elytra-cruise`、`.settings elytra-cruise <設定> <值>` 需要用 `xdotool` 打進聊天欄
   - 測 Baritone：把 `meteordevelopment:baritone:26.3-SNAPSHOT` 的 jar 放進 `elytra-cruise/run/mods/`（`run/` 不進版控）
 
+## 鞘翅巡航獨立版（`cruise-mod/`）
+- 玩家要的是「不裝 Meteor 也能用」加上掃圖，所以這是 `elytra-cruise/` 的重寫版：mod id `aicoder-cruise-mod`，套件 `aicoder.cruisemod`，**不依賴 Meteor，也不依賴 Fabric API**。`elytra-cruise/`（Meteor addon）保留不動
+- 三個 Minecraft 版本共用同一份原始碼：`cruise-mod/common/src/main/`（java 與 resources）。`mc-26.3/`、`mc-26.2/`、`mc-1.21.11/` 各是獨立的 Gradle 專案，用 `sourceSets` 把 common 加進來，自己只有一個 `Compat.java`
+  - 1.21.11 用 `loom.officialMojangMappings()`（不是 Yarn），所以共用原始碼不用轉名稱，也不需要 `mc-1.21.11/port.py`
+  - 目前各版不同的只有四件事，都在 `Compat`：背包換格（26.x 是 `handleContainerInput`/`ContainerInput`，1.21.11 是 `handleInventoryMouseClick`/`ClickType`）、顯示聊天訊息（26.3 是 `player.sendSystemMessage`，其他是 `gui.getChat().addMessage`）、揮手（26.3 要三個參數）、視距
+  - 加新版本：複製一個 `mc-*` 資料夾改 `libs.versions.toml`，編譯看哪裡不過就移進 `Compat`
+- 沒有 Fabric API，所以用兩個 mixin：`MinecraftMixin`（`Minecraft.tick` 開頭 → `CruiseMod.tick`）、`ClientPacketListenerMixin`（攔 `sendCommand`，`cruise` 開頭的指令自己處理並取消送出）。指令沒有 Tab 補全
+- `Cruise.java`：狀態機，邏輯與數值和 `elytra-cruise/` 相同。`Commands.java`：`/cruise`。`Config.java`：Gson 存 `config/aicoder-cruise.json`。`Baritone.java`：用反射呼叫 `baritone.api`，沒裝就不啟用
+- 掃圖在 `Scan.java`：把矩形變成一串來回的點，轉向用「瞄準目前這段線上前方 64 格的點」而不是瞄準終點，迴轉後才會貼回線上
+  - 轉彎會掉速度：每 tick 轉 4° 的 180° 迴轉後要用煙火補高度，2° 就不用（實測），所以 `turnSpeed` 預設是 2（Meteor 版是 4）
+  - 掃完的預設行為是繞半徑 200 格的大圈等待，而且切入圓圈時每 tick 最多轉 1°。原地小圈盤旋會一直燒煙火；直接關閉則會讓掛機的玩家摔下去
+- 聊天訊息是中文：這裡用的是遊戲內建字型，畫得出中文（Meteor 的自訂字型不行）
+- 測試方式同 `elytra-cruise/`（離線原版伺服器 + `runClient --quickPlayMultiplayer`），伺服器 jar 在 `~/.gradle/caches/fabric-loom/<版本>/minecraft-server.jar`。1.21.11 在這個環境走 OpenGL，26.x 走軟體 Vulkan
+  - 和 Xaero 一起測：把 Modrinth 的 `xaerominimap`、`xaeroworldmap`（選對應 MC 版本）和 Fabric API 放進 `run/mods/`；地圖檔會寫在 `run/xaero/world-map/`
+  - `xdotool` 打字時如果聊天欄沒打開，字母會變成移動按鍵把玩家帶離原位；測起飛位置相關的情境前先用 `data get entity` 確認座標
+
 ## 壁紙（`liquid-glass/` 與 `glass-columns/` 共同的功能）
 - `gui/Wallpaper.java`（兩個專案各一份，只有 namespace 不同）。圖片**只畫在面板裡**，不是全螢幕背景：`frame()` 每個畫面算一次「鋪滿螢幕」的排版，`renderIn()` 由 `Chrome.panel()` 呼叫，用自己的 `Renderer2D` 畫該面板範圍的那一塊（UV 依螢幕座標），圓角用水平細條拼
 - `renderIn()` 用自己的 scissor 立刻送出，所以面板之後畫的染色、反光、亮邊都疊在圖片上面

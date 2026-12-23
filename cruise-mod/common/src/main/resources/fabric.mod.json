@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "aicoder-cruise-mod",
+  "version": "${version}",
+  "name": "AiCoder Elytra Cruise",
+  "description": "Takes off, climbs on fireworks, then glides without using any. Can sweep an area back and forth so a map mod records it. Type /cruise help in game.",
+  "authors": [
+    "AiCoder"
+  ],
+  "contact": {
+    "sources": "https://github.com/xiaojiaxinxiao3-beep/AiCoder-"
+  },
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "aicoder.cruisemod.CruiseMod"
+    ]
+  },
+  "mixins": [
+    "aicoder-cruise-mod.mixins.json"
+  ],
+  "depends": {
+    "java": ">=${jdk_version}",
+    "minecraft": "${minecraft_version}",
+    "fabricloader": ">=0.16.0"
+  }
+}
