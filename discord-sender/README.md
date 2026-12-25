@@ -1,35 +1,34 @@
-# Discord 定時發訊
+# Discord 定時發訊（Windows）
 
-選伺服器、勾選多個頻道、設定多久發一次。用的是 Discord 官方的 **Bot 帳號**。
-不要改用個人帳號的 Token：那違反 Discord 條款，帳號可能被停權。
+毛玻璃介面：貼上 Token → 選伺服器 → 勾選頻道 → 輸入訊息和間隔（ms）→ 開始發送。
 
-## 1. 建立 Bot（只要做一次）
+> **注意**：用個人帳號自動發訊違反 Discord 服務條款，帳號可能被永久停用。
 
-1. 開 <https://discord.com/developers/applications> → **New Application**
-2. 左邊 **Bot** → **Reset Token** → 複製 Token（不要給別人）
-3. 左邊 **OAuth2** → **URL Generator**：
-   - Scopes 勾 `bot`
-   - Bot Permissions 勾 `View Channels`、`Send Messages`
-4. 開啟下面產生的網址，把 Bot 邀請進伺服器（你要有該伺服器的「管理伺服器」權限）
+## 使用
 
-## 2. 安裝與執行
+1. 執行 `DiscordSender.exe`（Windows 10/11，不用安裝任何東西）。
+   出現「Windows 已保護您的電腦」時，按「其他資訊」→「仍要執行」（程式沒有數位簽章）。
+2. 貼上 Token → **登入**
+3. 左欄選伺服器，中欄勾選頻道（只會發到目前選的這個伺服器）
+4. 輸入訊息、間隔（毫秒，最少 1000）、次數（0 = 不限）
+5. **開始發送**：按下後立刻發第一次
 
-需要 Python 3.9 以上（Windows 安裝時勾選 **Add Python to PATH**）。
+### 取得 Token
 
-```
-pip install -r requirements.txt
-python sender.py
-```
+用瀏覽器登入 <https://discord.com/app> → 按 F12 → Network（網路）分頁 → 點任一頻道 →
+點一個發往 `discord.com/api` 的請求 → Request Headers 裡的 `authorization`。
 
-## 3. 使用
+Token 等於你的帳號密碼，不要給任何人。程式不會把它存到硬碟，每次開啟要重新貼。改密碼可以讓舊 Token 失效。
 
-1. 貼上 Token → **連線**（也可以先設環境變數 `DISCORD_TOKEN`）
-2. 選伺服器
-3. 點選要發的頻道（可複選）
-4. 輸入訊息、間隔（最少 10 秒）、次數（0 = 不限）
-5. **開始發送**；按開始後會立刻發第一次
+## 行為
 
-- 視窗要開著、電腦不能睡眠，才會持續發送。
-- 發送中修改內容或頻道，要停止再開始才會生效。
-- 除了 Token 以外的設定會存在 `settings.json`，下次自動帶入。
-- 清單只列出 Bot 看得到而且能發言的文字頻道。
+- 間隔照固定時間表計算，不會越跑越慢。實際送達時間仍受網路延遲影響。
+- 同一輪裡頻道之間隔 200 ms。頻道很多、一輪超過間隔時，下一輪會接著開始。
+- Discord 回應限速時會等待或略過那一次；沒有權限的頻道之後略過；要求帳號驗證時整個停止。
+- 頻道清單包含你可能看不到的頻道，發送失敗會寫在紀錄裡。
+- 設定（不含 Token）存在 `%APPDATA%\DiscordSender\settings.json`。
+- 毛玻璃需要開啟 Windows 的「透明效果」（設定 → 個人化 → 色彩）。
+
+## 自己編譯
+
+Linux 上裝 `mono-mcs` 後執行 `./build.sh`（會從 NuGet 下載 .NET Framework 4.8 的參考組件）。
